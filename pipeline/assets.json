@@ -1,0 +1,133 @@
+{
+ "out": "../game/assets",
+ "models": [
+  {
+   "id": "fern_02",
+   "simplify": 1,
+   "tex": 512,
+   "alpha": true
+  },
+  {
+   "id": "shrub_03",
+   "simplify": 0.6,
+   "tex": 512,
+   "alpha": true
+  },
+  {
+   "id": "nettle_plant",
+   "simplify": 0.5,
+   "tex": 512,
+   "alpha": true
+  },
+  {
+   "id": "dandelion_01",
+   "simplify": 0.3,
+   "tex": 512,
+   "alpha": true
+  },
+  {
+   "id": "rock_moss_set_01",
+   "simplify": 0.12,
+   "tex": 1024
+  },
+  {
+   "id": "rock_moss_set_02",
+   "simplify": 0.12,
+   "tex": 1024
+  },
+  {
+   "id": "tree_stump_01",
+   "simplify": 0.06,
+   "tex": 512
+  },
+  {
+   "id": "tree_stump_02",
+   "simplify": 0.05,
+   "tex": 512
+  },
+  {
+   "id": "dead_tree_trunk",
+   "simplify": 0.04,
+   "tex": 1024
+  },
+  {
+   "id": "dry_branches_medium_01",
+   "simplify": 0.15,
+   "tex": 512
+  }
+ ],
+ "textures": [
+  {
+   "id": "forrest_ground_01",
+   "as": "ground_meadow",
+   "size": 1024
+  },
+  {
+   "id": "forest_leaves_02",
+   "as": "ground_leaves",
+   "size": 1024
+  },
+  {
+   "id": "forest_ground_04",
+   "as": "ground_needles",
+   "size": 1024
+  },
+  {
+   "id": "brown_mud_leaves_01",
+   "as": "ground_mud",
+   "size": 1024
+  },
+  {
+   "id": "pine_bark",
+   "as": "bark_pine",
+   "size": 512
+  },
+  {
+   "id": "bark_brown_02",
+   "as": "bark_oak",
+   "size": 512
+  }
+ ],
+ "atlases": [
+  {
+   "id": "LeafSet019",
+   "as": "leaf_fir",
+   "size": 1024
+  },
+  {
+   "id": "LeafSet016",
+   "as": "leaf_oak",
+   "size": 1024
+  },
+  {
+   "id": "LeafSet012",
+   "as": "leaf_oak_autumn",
+   "size": 1024
+  },
+  {
+   "id": "LeafSet014",
+   "as": "leaf_birch",
+   "size": 1024
+  },
+  {
+   "id": "LeafSet007",
+   "as": "leaf_birch_autumn",
+   "size": 1024
+  },
+  {
+   "id": "LeafSet023",
+   "as": "leaf_spring",
+   "size": 1024
+  }
+ ],
+ "hdris": [
+  {
+   "id": "forest_grove",
+   "as": "env_sunny"
+  },
+  {
+   "id": "hochsal_forest",
+   "as": "env_overcast"
+  }
+ ]
+}

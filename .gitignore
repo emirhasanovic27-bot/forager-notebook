@@ -1,0 +1,19 @@
+# Build output (run ./build2.sh)
+game/index.html
+game/js/
+game/assets/**/*.b64.txt
+beta/index.html
+
+# Asset pipeline downloads and deps
+pipeline/raw/
+node_modules/
+package-lock.json
+
+# Local three.js copy for offline test builds
+vendor/
+
+# Screenshots and scratch
+*.png
+shots/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Forager's Notebook</title>
+<meta name="claude:search" content="A first-person 3D forest game with photo-scanned trees, rocks and ground, soft shadows, fog and light shafts for learning to identify real European mushrooms. Walk through pine, oak, birch and meadow areas, inspect finds with a knife, spore print and smell, sort them into edible, poisonous or deadly baskets, and get your basket reviewed by a mentor at sunset. Includes a field journal of 22 species and their deadly look-alikes. Works on PC and phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#17311f;--moss:#5f8a35;--paper:#f6f2e6;--ink:#1d241b;--acc:#f2a33a;--red:#c0262d;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--forest);color:var(--ink);font:16px/1.5 'Nunito Sans',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+h1,h2,h3{font-family:'Young Serif',Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:700}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hidden{display:none!important}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#hud .tl{position:absolute;left:12px;top:10px;font-weight:700;font-size:15px}
+#hud .tr{position:absolute;right:12px;top:10px;text-align:right;font-weight:800}
+#score{font-size:26px;font-family:'Young Serif',serif;font-weight:400}
+#clockbar{width:160px;height:6px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}
+#clockfill{height:100%;background:var(--acc);width:0}
+#hud .bc{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:rgba(10,20,12,.55);padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+#prompt{position:absolute;left:50%;top:68%;transform:translateX(-50%);pointer-events:auto;background:var(--acc);color:#2a1a05;box-shadow:0 4px 14px rgba(0,0,0,.35);font-size:17px}
+#btns{position:absolute;right:12px;bottom:70px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+#btns button{background:rgba(246,242,230,.92);color:var(--forest);min-width:96px}
+#toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:rgba(10,20,12,.8);padding:8px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7)}
+#joy{position:absolute;left:22px;bottom:70px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.55)}
+/* Panels */
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,18,10,.55);padding:12px;z-index:10}
+.panel{background:var(--paper);border-radius:18px;max-width:980px;width:100%;max-height:100%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.45);touch-action:pan-y;user-select:text}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;background:var(--forest);color:var(--paper);position:sticky;top:0;z-index:2}
+.ph h2{font-size:24px}
+.x{background:rgba(255,255,255,.15);color:#fff}
+.disc{background:#fff4dc;border-left:5px solid var(--acc);padding:10px 14px;border-radius:8px;font-size:14px}
+/* Title */
+#title{background:radial-gradient(ellipse at 50% 30%,rgba(23,49,31,.25),rgba(10,22,14,.85))}
+#journal{z-index:12}
+#title .panel{max-width:560px;padding:0}
+#title .hero{padding:26px 24px 10px;background:linear-gradient(160deg,#17311f,#2d5a2f);color:var(--paper)}
+#title h1{font-size:clamp(34px,7vw,50px)}
+#title .sub{opacity:.9;margin:8px 0 0}
+#title .body{padding:16px 24px 22px;display:grid;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.prim{background:var(--acc);color:#2a1a05;font-size:18px;padding:10px 22px}
+.sec{background:#e5dfcc;color:var(--forest)}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid #cfc7b0;background:#fff;padding:6px 10px}
+/* Inspect */
+#insp .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+#vwrap{position:relative;background:linear-gradient(#cfe0c2,#8fae78);min-height:300px}
+#view{width:100%;height:100%;min-height:300px;display:block;touch-action:none}
+#cutc{position:absolute;inset:0;width:100%;height:100%;background:rgba(246,242,230,.96)}
+#vhint{position:absolute;left:10px;bottom:8px;font-size:13px;color:#1d2a18;background:rgba(255,255,255,.7);padding:2px 8px;border-radius:8px}
+.ib{padding:14px 18px;display:grid;gap:12px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.tools button{background:#e9e3cf;color:var(--forest);font-size:15px;line-height:1.1}
+.tools button small{display:block;font-weight:400;opacity:.75;font-size:12px}
+.tools button.used{background:#cfe2bf}
+#clues{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+#clues li{background:#fff;border-radius:10px;padding:8px 12px;font-size:15px}
+#clues b{color:var(--forest)}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-4px;border:1px solid #888;margin-right:6px}
+.baskets{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.baskets button{color:#fff}
+/* Journal */
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:14px}
+.jc{background:#fff;border-radius:12px;padding:8px;text-align:left;font-weight:400;color:var(--ink);display:grid;gap:4px;min-height:0}
+.jc img,.jc .ph0{width:100%;aspect-ratio:1;border-radius:8px;background:#dfe7d4;object-fit:cover;display:grid;place-items:center;font-size:40px;color:#9aa98c;font-family:'Young Serif',serif}
+.badge{display:inline-block;color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:800}
+.jd{padding:16px 18px;display:grid;gap:10px}
+.jd dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:6px 12px;margin:0}
+.jd dt{font-weight:800;color:var(--forest)}
+.jd dd{margin:0}
+/* Review */
+.rv{padding:14px 18px;display:grid;gap:10px}
+.ri{background:#fff;border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+.ri img{width:64px;height:64px;border-radius:8px;background:#dfe7d4}
+.pts{font-family:'Young Serif',serif;font-size:22px}
+.wipe{background:#fde3e3;border:2px solid var(--red)}
+.mentor{display:flex;gap:12px;align-items:flex-start;background:#e7efdc;border-radius:12px;padding:12px}
+.av{flex:none;width:52px;height:52px;border-radius:50%;background:#7a5a3a;color:#fff;display:grid;place-items:center;font-family:'Young Serif',serif;font-size:24px}
+
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#2d5a2f,#0e1f13);color:var(--paper);text-align:center;padding:20px}
+#loading h1{font-size:clamp(34px,7vw,52px)}
+#loadbar{width:min(320px,80vw);height:8px;border-radius:6px;background:rgba(255,255,255,.18);margin:18px auto 8px;overflow:hidden}
+#loadfill{height:100%;width:0;background:var(--acc);transition:width .2s}
+#credits .panel{max-width:760px}
+#credits ul{margin:0;padding:14px 18px 18px 34px;display:grid;gap:4px;font-size:14px}
+@media(max-width:720px){#insp .panel{grid-template-columns:1fr}#vwrap,#view{min-height:240px;height:240px}.ph h2{font-size:20px}.jd dl{grid-template-columns:1fr}.ri{grid-template-columns:48px minmax(0,1fr)}.ri .pts{grid-column:2}.ri img{width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="loading"><div><h1>Forager's Notebook</h1><div id="loadbar"><div id="loadfill"></div></div><div id="loadtxt">Loading the forest…</div></div></div>
+<canvas id="c"></canvas>
+<div id="hud" class="hidden">
+  <div class="tl"><div id="dayl">Day 1 · Autumn · Sunny</div><div id="zonel" style="font-weight:400;font-size:14px"></div><div id="timel">08:00</div><div id="clockbar"><div id="clockfill"></div></div></div>
+  <div class="tr"><div id="score">0</div><div id="streakl">Streak 0</div><div id="bestl" style="font-weight:400;font-size:13px">Best 0</div></div>
+  <div id="cross"></div>
+  <div id="toast"></div>
+  <button id="prompt" class="hidden">Inspect</button>
+  <div id="btns"><button id="bJournal">Journal</button><button id="bHome">Head home</button><button id="bSound">Sound on</button></div>
+  <div id="joy" class="hidden"><div id="knob"></div></div>
+  <div class="bc" id="basketl">Basket 0 / 12</div>
+</div>
+
+<div id="title" class="ov">
+  <div class="panel">
+    <div class="hero"><h1>Forager's Notebook</h1><p class="sub">Walk the forest, study every find, and learn to tell real European mushrooms from their deadly doubles.</p></div>
+    <div class="body">
+      <div class="row"><label for="region"><b>Region</b></label><select id="region"><option value="eu">Europe</option><option disabled>Balkans (coming later)</option><option disabled>Scandinavia (coming later)</option></select></div>
+      <div class="row"><label for="quality"><b>Graphics</b></label><select id="quality"><option value="low">Low (older phones)</option><option value="medium">Medium (phones)</option><option value="high">High (computers)</option></select></div>
+      <div class="row"><button class="prim" id="bStart">Start foraging</button><button class="sec" id="bNew">New game</button><button class="sec" id="bHow">How to play</button><button class="sec" id="bCred">Credits</button></div>
+      <div id="how" class="hidden" style="font-size:15px">
+        <p style="margin:0 0 6px"><b>Goal:</b> fill your basket before sunset. Inspect each find with your tools, then sort it into Edible, Inedible, Poisonous, Deadly or Not sure. Vesna, an old forager, reviews your basket at the end of the day.</p>
+        <p style="margin:0 0 6px"><b>Points:</b> common 10, uncommon 25, rare 50. Correct sorts in a row build a streak bonus. Naming the species adds 50%. Calling a poisonous mushroom edible costs points. Calling a deadly one edible wipes out all your points. “Not sure” is always safe.</p>
+        <p style="margin:0"><b>PC:</b> WASD to walk, drag the mouse to look, Shift to run, E to inspect, J for the journal, H to head home. <b>Phone:</b> joystick on the left, drag on the right to look.</p>
+      </div>
+      <div class="disc"><b>For learning only.</b> Never eat a wild mushroom based on this game, a photo or an app. Mushrooms vary with age, weather and place. Have every find checked in person by an experienced expert.</div>
+    </div>
+  </div>
+</div>
+
+<div id="insp" class="ov hidden">
+  <div class="panel">
+    <div id="vwrap"><canvas id="view"></canvas><canvas id="cutc" class="hidden"></canvas><div id="vhint">Drag to turn it</div></div>
+    <div>
+      <div class="ph"><h2 id="iname">Unknown mushroom</h2><button class="x" id="iLeave">Leave it</button></div>
+      <div class="ib">
+        <ul id="clues"></ul>
+        <div><b>Tools</b> <small>(each costs daylight)</small><div class="tools" id="tools"></div></div>
+        <div class="row"><label for="nameSel"><b>Name it</b> <small>(+50%)</small></label><select id="nameSel"></select></div>
+        <div><b>Put it in a basket</b><div class="baskets" id="baskets"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="credits" class="ov hidden">
+  <div class="panel">
+    <div class="ph"><h2>Credits</h2><button class="x" id="cClose">Close</button></div>
+    <div style="padding:14px 18px 0" class="disc">All 3D models, textures and sky lighting are CC0 (public domain) from Poly Haven and ambientCG. Trees, mushrooms, grass and the cabin are generated in code from these materials.</div>
+    <ul id="credlist"></ul>
+  </div>
+</div>
+
+<div id="journal" class="ov hidden">
+  <div class="panel">
+    <div class="ph"><h2 id="jtitle">Field journal</h2><div class="row"><button class="x hidden" id="jBack">Back</button><button class="x" id="jClose">Close</button></div></div>
+    <div id="jbody"></div>
+  </div>
+</div>
+
+<div id="review" class="ov hidden">
+  <div class="panel">
+    <div class="ph"><h2 id="rtitle">Evening review</h2></div>
+    <div class="rv" id="rbody"></div>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+// ---- Asset loading with real progress ----
+const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+const ASSET={tex:{},models:{},env:{},atlas:{},img:{}};
+const loadBar=(()=>{const el=document.getElementById('loadfill'),tx=document.getElementById('loadtxt');let done=0,total=0;
+  return{add(n){total+=n;},tick(label){done++;if(el)el.style.width=(done/total*100).toFixed(1)+'%';if(tx)tx.textContent=`Loading the forest… ${done} / ${total}`;}};})();
+const texLoader=new THREE.TextureLoader();
+function loadTex(name,{srgb=true,repeat=true}={}){
+  return new Promise((res,rej)=>texLoader.load(`assets/tex/${name}.webp`,t=>{t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;if(repeat)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;loadBar.tick(name);res(t);},undefined,rej));
+}
+function loadImg(name){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{loadBar.tick(name);res(im);};im.onerror=rej;im.src=`assets/tex/${name}.webp`;});}
+const gltfLoader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+async function binURL(path){const r=await fetch(path+'.b64.txt');if(!r.ok)throw new Error('load '+path);const t=(await r.text()).trim();const b=atob(t);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return URL.createObjectURL(new Blob([u]));}
+function loadModel(id){return binURL(`assets/models/${id}.glb`).then(u=>gltfLoader.loadAsync(u)).then(g=>{loadBar.tick(id);return g.scene;});}
+function loadHDR(name){return binURL(`assets/env/${name}.hdr`).then(u=>new HDRLoader().loadAsync(u)).then(t=>{t.mapping=THREE.EquirectangularReflectionMapping;loadBar.tick(name);return t;});}
+const GROUNDS=['ground_meadow','ground_leaves','ground_needles','ground_mud'];
+const BARKS=['bark_pine','bark_oak'];
+const ATLASES=['leaf_fir','leaf_oak','leaf_oak_autumn','leaf_birch','leaf_birch_autumn','leaf_spring'];
+const MODELS=['fern_02','shrub_03','nettle_plant','dandelion_01','rock_moss_set_01','rock_moss_set_02','tree_stump_01','tree_stump_02','dead_tree_trunk','dry_branches_medium_01'];
+async function loadAll(){
+  const jobs=[];
+  loadBar.add(GROUNDS.length*3+BARKS.length*3+ATLASES.length*2+MODELS.length+1);
+  for(const g of GROUNDS){for(const k of['diff','nor','arm'])jobs.push(loadTex(`${g}_${k}`,{srgb:k==='diff'}).then(t=>ASSET.tex[`${g}_${k}`]=t));}
+  for(const b of BARKS){for(const k of['diff','nor','arm'])jobs.push(loadTex(`${b}_${k}`,{srgb:k==='diff'}).then(t=>ASSET.tex[`${b}_${k}`]=t));}
+  for(const a of ATLASES){jobs.push(loadImg(a).then(i=>ASSET.img[a]=i));jobs.push(fetch(`assets/tex/${a}.json`).then(r=>r.json()).then(j=>{ASSET.atlas[a]=j;loadBar.tick(a);}));}
+  for(const m of MODELS)jobs.push(loadModel(m).then(s=>ASSET.models[m]=s));
+  jobs.push(loadHDR('env_sunny').then(t=>ASSET.env.sunny=t));
+  await Promise.all(jobs);
+}
+// overcast sky lighting loads lazily the first time it rains or fogs
+let overcastP=null;function getOvercast(){return overcastP||(overcastP=binURL('assets/env/env_overcast.hdr').then(u=>new HDRLoader().loadAsync(u)).then(t=>{t.mapping=THREE.EquirectangularReflectionMapping;return t;}));}

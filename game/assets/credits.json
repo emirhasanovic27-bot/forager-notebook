@@ -1,0 +1,271 @@
+[
+ {
+  "name": "Fern 02",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/fern_02",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "file": "assets/models/fern_02.glb",
+  "edits": "simplified to 100%, textures WebP 512px, alpha merged"
+ },
+ {
+  "name": "Shrub 03",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/shrub_03",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "file": "assets/models/shrub_03.glb",
+  "edits": "simplified to 60%, textures WebP 512px, alpha merged"
+ },
+ {
+  "name": "Nettle Plant",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/nettle_plant",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "file": "assets/models/nettle_plant.glb",
+  "edits": "simplified to 50%, textures WebP 512px, alpha merged"
+ },
+ {
+  "name": "Dandelion 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/dandelion_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "file": "assets/models/dandelion_01.glb",
+  "edits": "simplified to 30%, textures WebP 512px, alpha merged"
+ },
+ {
+  "name": "Rock Moss Set 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/rock_moss_set_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Kless Gyzen"
+  ],
+  "file": "assets/models/rock_moss_set_01.glb",
+  "edits": "simplified to 12%, textures WebP 1024px"
+ },
+ {
+  "name": "Rock Moss Set 02",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/rock_moss_set_02",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Kless Gyzen"
+  ],
+  "file": "assets/models/rock_moss_set_02.glb",
+  "edits": "simplified to 12%, textures WebP 1024px"
+ },
+ {
+  "name": "Tree Stump 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/tree_stump_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "file": "assets/models/tree_stump_01.glb",
+  "edits": "simplified to 6%, textures WebP 512px"
+ },
+ {
+  "name": "Tree Stump 02",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/tree_stump_02",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "file": "assets/models/tree_stump_02.glb",
+  "edits": "simplified to 5%, textures WebP 512px"
+ },
+ {
+  "name": "Dead Tree Trunk",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/dead_tree_trunk",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "file": "assets/models/dead_tree_trunk.glb",
+  "edits": "simplified to 4%, textures WebP 1024px"
+ },
+ {
+  "name": "Dry Branches Medium 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/dry_branches_medium_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "file": "assets/models/dry_branches_medium_01.glb",
+  "edits": "simplified to 15%, textures WebP 512px"
+ },
+ {
+  "name": "Forest Ground 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/forrest_ground_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "file": "assets/tex/ground_meadow_*.webp",
+  "edits": "WebP 1024px"
+ },
+ {
+  "name": "Forest Leaves 02",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/forest_leaves_02",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "file": "assets/tex/ground_leaves_*.webp",
+  "edits": "WebP 1024px"
+ },
+ {
+  "name": "Forest Ground 04",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/forest_ground_04",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel",
+   "Rico Cilliers"
+  ],
+  "file": "assets/tex/ground_needles_*.webp",
+  "edits": "WebP 1024px"
+ },
+ {
+  "name": "Brown Mud Leaves 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/brown_mud_leaves_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "file": "assets/tex/ground_mud_*.webp",
+  "edits": "WebP 1024px"
+ },
+ {
+  "name": "Pine Bark",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/pine_bark",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "file": "assets/tex/bark_pine_*.webp",
+  "edits": "WebP 512px"
+ },
+ {
+  "name": "Bark Brown 02",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/bark_brown_02",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "file": "assets/tex/bark_oak_*.webp",
+  "edits": "WebP 512px"
+ },
+ {
+  "name": "LeafSet019",
+  "source": "ambientCG",
+  "page": "https://ambientcg.com/view?id=LeafSet019",
+  "licence": "CC0 1.0",
+  "authors": [
+   "ambientCG (Lennart Demes)"
+  ],
+  "file": "assets/tex/leaf_fir.webp",
+  "edits": "colour + opacity merged to WebP, leaf rectangles detected"
+ },
+ {
+  "name": "LeafSet016",
+  "source": "ambientCG",
+  "page": "https://ambientcg.com/view?id=LeafSet016",
+  "licence": "CC0 1.0",
+  "authors": [
+   "ambientCG (Lennart Demes)"
+  ],
+  "file": "assets/tex/leaf_oak.webp",
+  "edits": "colour + opacity merged to WebP, leaf rectangles detected"
+ },
+ {
+  "name": "LeafSet012",
+  "source": "ambientCG",
+  "page": "https://ambientcg.com/view?id=LeafSet012",
+  "licence": "CC0 1.0",
+  "authors": [
+   "ambientCG (Lennart Demes)"
+  ],
+  "file": "assets/tex/leaf_oak_autumn.webp",
+  "edits": "colour + opacity merged to WebP, leaf rectangles detected"
+ },
+ {
+  "name": "LeafSet014",
+  "source": "ambientCG",
+  "page": "https://ambientcg.com/view?id=LeafSet014",
+  "licence": "CC0 1.0",
+  "authors": [
+   "ambientCG (Lennart Demes)"
+  ],
+  "file": "assets/tex/leaf_birch.webp",
+  "edits": "colour + opacity merged to WebP, leaf rectangles detected"
+ },
+ {
+  "name": "LeafSet007",
+  "source": "ambientCG",
+  "page": "https://ambientcg.com/view?id=LeafSet007",
+  "licence": "CC0 1.0",
+  "authors": [
+   "ambientCG (Lennart Demes)"
+  ],
+  "file": "assets/tex/leaf_birch_autumn.webp",
+  "edits": "colour + opacity merged to WebP, leaf rectangles detected"
+ },
+ {
+  "name": "LeafSet023",
+  "source": "ambientCG",
+  "page": "https://ambientcg.com/view?id=LeafSet023",
+  "licence": "CC0 1.0",
+  "authors": [
+   "ambientCG (Lennart Demes)"
+  ],
+  "file": "assets/tex/leaf_spring.webp",
+  "edits": "colour + opacity merged to WebP, leaf rectangles detected"
+ },
+ {
+  "name": "Forest Grove",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/forest_grove",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Dimitrios Savva",
+   "Jarod Guest"
+  ],
+  "file": "assets/env/env_sunny.hdr",
+  "edits": "none"
+ },
+ {
+  "name": "Hochsal Forest",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/hochsal_forest",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Adrian Kubasa"
+  ],
+  "file": "assets/env/env_overcast.hdr",
+  "edits": "none"
+ }
+]

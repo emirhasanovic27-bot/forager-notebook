@@ -1,0 +1,53 @@
+# Forager's Notebook
+
+A 3D browser game about learning real European forest mushrooms. Walk an open forest, pick mushrooms, inspect them (cap, gills, ring, volva, smell, spore print), and sort them into edible, poisonous or "not sure". Rare finds score more, mildly poisonous mistakes cost points, and a deadly misidentification wipes your score. A journal records every species you have learned, and the mentor Vesna explains what you got wrong.
+
+Built with [three.js](https://threejs.org) r187, no bundler, no framework.
+
+> **Not a foraging guide.** Species facts were checked against First Nature and Wikipedia but have not yet been reviewed by a mycologist. Never eat a wild mushroom based on a game.
+
+## Run it
+
+```bash
+./build2.sh                      # joins src/ into game/js/forager.js and writes game/index.html
+python3 -m http.server 8765      # any static server works
+# open http://127.0.0.1:8765/game/index.html
+```
+
+`./build2.sh test` points the import map at a local three.js copy in `vendor/package/` (unpack the `three@0.187.0` npm tarball there) instead of the jsDelivr CDN.
+
+The build also writes base64 `*.b64.txt` copies of the `.glb` and `.hdr` files, because the Claude artifact host does not serve those types. The game loads the `.b64.txt` versions, so always run the build before serving. Those copies are build output and are not committed.
+
+Controls: WASD or arrow keys and mouse on desktop, on-screen stick and buttons on touch devices. Graphics quality (low, medium, high) is in the menu.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `src/` | Game source in numbered files, concatenated in order by `build2.sh` |
+| `src/species.js` | The 22 real species: traits, edibility, look-alikes, rarity |
+| `game/assets/` | Processed assets: models (`.glb`, meshopt), HDR skies, WebP textures, leaf atlases, `credits.json` |
+| `pipeline/` | Asset pipeline: `fetch.py` downloads from Poly Haven and ambientCG, `build.mjs` optimises them |
+| `tools/` | Headless Chrome screenshot scripts for visual checks |
+| `beta/` | The first playable beta (single-file build, procedural art only), kept for reference |
+| `PIPELINE.md` | How the asset and render pipeline works, meant to be reused for other three.js games |
+| `CREDITS.md` | Every third-party asset, its author and licence |
+
+## Rebuilding assets
+
+```bash
+cd pipeline
+npm install
+python3 fetch.py        # downloads into pipeline/raw/ and writes provenance.json
+node build.mjs          # writes optimised files into game/assets/
+```
+
+Details are in [PIPELINE.md](PIPELINE.md).
+
+## Licences
+
+All third-party assets are CC0 1.0 from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com); see [CREDITS.md](CREDITS.md). The mushrooms, trees, sky, grass, weather and cabin are generated in code. three.js is MIT. No licence has been chosen yet for the game code itself.
+
+## Repository size
+
+Processed assets are about 22 MB, with no single file over 2 MB, so they are stored as normal git files rather than Git LFS. If larger source assets (raw downloads, 4K textures) are ever committed, move `*.glb`, `*.hdr` and large textures to LFS first.
