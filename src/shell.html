@@ -162,3 +162,13 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px
     <div class="rv" id="rbody"></div>
   </div>
 </div>
+<script>
+// Show a clear message instead of a stuck loading bar when WebGL is missing or the game fails to start.
+(function(){
+  function fail(msg){var t=document.getElementById('loadtxt');if(t)t.textContent=msg;}
+  var c=document.createElement('canvas');
+  if(!(c.getContext('webgl2')||c.getContext('webgl')))fail('This browser or device has WebGL turned off, so the 3D forest cannot load. Try another browser, or turn on hardware acceleration.');
+  window.addEventListener('error',function(e){if(!document.getElementById('loading').classList.contains('hidden'))fail('The forest failed to load: '+(e.message||'unknown error')+'. Try reloading the page.');});
+  window.addEventListener('unhandledrejection',function(e){if(!document.getElementById('loading').classList.contains('hidden'))fail('The forest failed to load: '+((e.reason&&e.reason.message)||e.reason)+'. Try reloading the page.');});
+})();
+</script>
