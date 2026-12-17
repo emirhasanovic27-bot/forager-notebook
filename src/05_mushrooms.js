@@ -232,8 +232,23 @@ function buildVolva(sp,seed){
   const g=revolve(prof,40,(x,y,z,a,v)=>{const cut=Math.max(0,Math.sin(a*lob[2]+lob[0])*.6+Math.sin(a*7+lob[1])*.4);return[x*.08*v*cut,-v*H*.55*(1-cut),z*.08*v*cut];});
   return new THREE.Mesh(g,M('volva',()=>new THREE.MeshStandardMaterial({color:'#efeadc',roughness:.95,side:THREE.DoubleSide})));
 }
+// A reference-image model: lod0 (about 20k triangles) for the close-up inspect view, lod1 (about 3k) in the world.
+// Each find gets its own turn, size and slight squash so repeats do not look stamped.
+function buildFromModel(sp,seed,opts){
+  const src=ASSET.species[sp.id],r=rng(seed+17),root=new THREE.Group();
+  const lod=src.getObjectByName(opts.close?'lod0':'lod1')||src.children[0];
+  // keep the node's own transform: meshopt quantisation stores the mesh scale and offset there
+  const one=new THREE.Group(),mesh=lod.clone();mesh.visible=true;one.add(mesh);
+  const s=.82+r()*.36;one.scale.set(s*(.92+r()*.16),s*(.94+r()*.12),s*(.92+r()*.16));
+  one.rotation.set((r()-.5)*.12,r()*6.283,(r()-.5)*.12);
+  one.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  root.add(one);
+  const bb=new THREE.Box3().setFromObject(root);root.userData.height=bb.max.y;root.userData.size=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z,bb.max.y)*1.05;
+  return root;
+}
 function buildMushroom(sp,seed,opts){
-  opts=opts||{};const m=sp.m;const root=new THREE.Group();
+  opts=opts||{};if(ASSET.species[sp.id])return buildFromModel(sp,seed,opts);
+  const m=sp.m;const root=new THREE.Group();
   const count=sp.cluster&&!opts.single?sp.cluster:1;const r=rng(seed+1);
   for(let k=0;k<count;k++){
     const one=new THREE.Group(),sc=k===0?1:.55+r()*.4;

@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Model check</title>
+<style>html,body{margin:0;background:#9a968f;overflow:hidden}canvas{display:block}</style></head><body>
+<!-- Turntable check for one species model: modelview.html?m=sp_chanterelle&lod=0&yaw=0&tilt=23
+     Serve the repo root on 127.0.0.1:8765 and run tools/modelshot.mjs, or open it in a browser. -->
+<script type="importmap">{"imports":{"three":"/vendor/package/build/three.module.js","three/addons/":"/vendor/package/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), lod = q.get('lod') || '0';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(innerWidth, innerHeight); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x9a968f);
+sc.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; sc.environmentIntensity = .35;
+const key = new THREE.DirectionalLight(0xfff2e0, 1.6); key.position.set(.3, 1, .6); key.castShadow = true; sc.add(key);
+const cam = new THREE.PerspectiveCamera(18, innerWidth / innerHeight, .01, 10);
+const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`/game/assets/models/${q.get('m') || 'sp_chanterelle'}.glb`);
+g.scene.children.forEach(n => n.visible = n.name === 'lod' + lod);
+g.scene.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+g.scene.rotation.y = (+q.get('yaw') || 0) * Math.PI / 180; sc.add(g.scene);
+const bb = new THREE.Box3().setFromObject(g.scene), c = bb.getCenter(new THREE.Vector3()), s = bb.getSize(new THREE.Vector3()).length();
+const t = (+(q.get('tilt') ?? 23)) * Math.PI / 180, d = s * 2.6;
+cam.position.set(c.x, c.y + Math.sin(t) * d, c.z + Math.cos(t) * d); cam.lookAt(c);
+r.render(sc, cam); window.__ready = true;
+</script></body></html>
