@@ -2,6 +2,8 @@
 
 A 3D browser game about learning real European forest mushrooms. Walk an open forest, pick mushrooms, inspect them (cap, gills, ring, volva, smell, spore print), and sort them into edible, poisonous or "not sure". Rare finds score more, mildly poisonous mistakes cost points, and a deadly misidentification wipes your score. A journal records every species you have learned, and the mentor Vesna explains what you got wrong.
 
+**Play it:** https://emirhasanovic27-bot.github.io/forager-notebook/ (first beta: [/beta/](https://emirhasanovic27-bot.github.io/forager-notebook/beta/))
+
 Built with [three.js](https://threejs.org) r187, no bundler, no framework.
 
 > **Not a foraging guide.** Species facts were checked against First Nature and Wikipedia but have not yet been reviewed by a mycologist. Never eat a wild mushroom based on a game.
@@ -19,6 +21,10 @@ python3 -m http.server 8765      # any static server works
 The build also writes base64 `*.b64.txt` copies of the `.glb` and `.hdr` files, because the Claude artifact host does not serve those types. The game loads the `.b64.txt` versions, so always run the build before serving. Those copies are build output and are not committed.
 
 Controls: WASD or arrow keys and mouse on desktop, on-screen stick and buttons on touch devices. Graphics quality (low, medium, high) is in the menu.
+
+## Deploying
+
+Every push to `main` runs `.github/workflows/pages.yml`, which builds the game and the beta and publishes them to GitHub Pages.
 
 ## Layout
 
