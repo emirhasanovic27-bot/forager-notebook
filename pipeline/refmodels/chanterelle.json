@@ -1,0 +1,77 @@
+{
+  "id": "chanterelle",
+  "image": "../ref/chanterelle.webp",
+  "source": {
+    "kind": "ai-generated",
+    "tool": "Google Nano Banana 3 (Gemini image model)",
+    "by": "emirhasanovic27-bot",
+    "date": "2026-12-17",
+    "note": "Single side view, slightly from above, on a plain grey background."
+  },
+  "mask": {
+    "satMin": 0.24,
+    "darkMax": 80
+  },
+  "rows": {
+    "rimTop": 46,
+    "rimFront": 250,
+    "base": 590,
+    "soilBottom": 690
+  },
+  "size": {
+    "capRadiusM": 0.045
+  },
+  "cap": {
+    "depth": 0.34,
+    "thickCentre": 0.16,
+    "thickRim": 0.035
+  },
+  "lobes": {
+    "seed": 11,
+    "vertical": 0.13,
+    "radial": 0.05,
+    "counts": [
+      3,
+      5,
+      8,
+      13
+    ]
+  },
+  "surfaces": {
+    "outer": {
+      "normal": 1.25,
+      "delight": 0.65,
+      "flatten": 0.5
+    },
+    "top": {
+      "normal": 1.0,
+      "delight": 0.75,
+      "flatten": 0.1
+    }
+  },
+  "base": {
+    "soil": 0.62,
+    "roots": 9,
+    "soilColour": "#3e2c1f",
+    "rootColour": "#5a4330"
+  },
+  "grade": {
+    "gain": 0.78,
+    "sat": 1.12
+  },
+  "tex": 1024,
+  "lods": [
+    {
+      "seg": 112,
+      "rows": 90
+    },
+    {
+      "seg": 36,
+      "rows": 34
+    }
+  ],
+  "credit": {
+    "name": "Chanterelle (Cantharellus cibarius) model",
+    "licence": "Project asset, AI-generated reference"
+  }
+}

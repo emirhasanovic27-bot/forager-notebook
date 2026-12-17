@@ -108,9 +108,9 @@ vCanvas.addEventListener('pointerup',()=>vDrag=null);vCanvas.addEventListener('p
 
 function setView(sp,seed,{soil=true,single=false}={}){
   if(vModel)vPivot.remove(vModel);if(vSoil)vPivot.remove(vSoil);
-  vModel=buildMushroom(sp,seed,{single});const sz=vModel.userData.size;const s=.14/sz;vModel.scale.setScalar(s);
+  vModel=buildMushroom(sp,seed,{single,close:true});const sz=vModel.userData.size;const s=.14/sz;vModel.scale.setScalar(s);
   const h=vModel.userData.height*s;vModel.position.y=-h/2;vPivot.add(vModel);
-  vSoil=null;if(soil){const sh=sp.m.sH*s;const R=.075,g=new THREE.SphereGeometry(R,48,12,0,Math.PI*2,0,Math.PI/2);g.scale(1,Math.max(.006,sh*.32)/R,1);
+  vSoil=null;if(soil){const sh=ASSET.species[sp.id]?.025:sp.m.sH*s;/* image models bring their own soil clump: keep the mound low */const R=.075,g=new THREE.SphereGeometry(R,48,12,0,Math.PI*2,0,Math.PI/2);g.scale(1,Math.max(.006,sh*.32)/R,1);
     const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,p.getY(i)+(noise3(x*70,0,z*70)-.5)*.005);uv.setXY(i,x*6,z*6);}g.computeVertexNormals();
     vSoil=new THREE.Mesh(g,soilMat);vSoil.receiveShadow=true;vSoil.position.y=-h/2-.001;vPivot.add(vSoil);}
   vModel.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;});

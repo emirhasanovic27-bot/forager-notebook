@@ -84,7 +84,10 @@ for (const h of M.hdris) {
   fs.copyFileSync(path.join(raw, h.id, src), path.join(OUT, 'env', h.as + '.hdr'));
   credits.push({ ...pick(prov(h.id)), file: `assets/env/${h.as}.hdr`, edits: 'none' });
 }
-fs.writeFileSync(path.join(OUT, 'credits.json'), JSON.stringify(credits, null, 1));
+{ // keep the species-model entries that refmodel.mjs added
+  const f = path.join(OUT, 'credits.json'), old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
+  credits.push(...old.filter(c => c.file?.startsWith('assets/models/sp_')));
+  fs.writeFileSync(f, JSON.stringify(credits, null, 1)); }
 console.log('credits', credits.length);
 
 function tris(doc) { let n = 0; for (const me of doc.getRoot().listMeshes()) for (const p of me.listPrimitives()) { const i = p.getIndices(); n += (i ? i.getCount() : p.getAttribute('POSITION').getCount()) / 3; } return n | 0; }

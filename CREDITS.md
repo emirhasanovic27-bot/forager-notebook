@@ -32,3 +32,9 @@ Every third-party asset is CC0 1.0 (public domain). Attribution is not required,
 Made in code (no external assets): all 22 mushroom models and their textures, tree trunks and branches, birch bark, the sky, grass, weather effects and the cabin.
 
 Library: three.js r187 (MIT), loaded from the jsDelivr CDN.
+
+## Species models
+
+| Asset | Source | By | Licence | Our edits |
+|---|---|---|---|---|
+| Chanterelle (Cantharellus cibarius) model | Reference image made with Google Nano Banana 3 (Gemini image model), `pipeline/ref/chanterelle.webp` | emirhasanovic27-bot | Project asset, AI-generated reference | 3D model and textures built from the image by `pipeline/refmodel.mjs` |
