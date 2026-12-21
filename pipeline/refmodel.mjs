@@ -6,6 +6,7 @@
 // See PIPELINE.md, "Species models from a reference image".
 import fs from 'node:fs'; import path from 'node:path';
 import sharp from 'sharp';
+import { loadRef } from './reflib.mjs';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTTextureWebP } from '@gltf-transform/extensions';
 import { meshopt, prune } from '@gltf-transform/functions';
@@ -47,6 +48,8 @@ const left = new Float32Array(H).fill(-1), right = new Float32Array(H).fill(-1);
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (mask[y * W + x]) { if (left[y] < 0) left[y] = x; right[y] = x; }
 for (let y = 0; y < H; y++) { let last = -1; // close small holes only: the gap under an overhanging rim is background
   for (let x = 0; x < W; x++) if (mask[y * W + x]) { if (last >= 0 && x - last > 1 && x - last < 8) for (let k = last + 1; k < x; k++) mask[y * W + k] = 1; last = x; } }
+if (S.mask.white) { // plain white background: use the shared loader's border flood fill (reflib.mjs)
+  const ref = await loadRef(path.resolve(HERE, S.image), S.mask); mask = ref.mask; left.set(ref.left); right.set(ref.right); }
 const inMask = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H && mask[y * W + x] === 1; };
 
 // ---------- 2. silhouette -> profile ----------

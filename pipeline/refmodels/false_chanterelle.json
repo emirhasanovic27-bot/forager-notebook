@@ -1,0 +1,77 @@
+{
+  "id": "false_chanterelle",
+  "image": "../ref/false_chanterelle.webp",
+  "source": {
+    "kind": "ai-generated",
+    "tool": "Google Nano Banana (Gemini image model)",
+    "by": "emirhasanovic27-bot",
+    "date": "2026-12-21",
+    "note": "Side view, slightly from above, on a plain white background (JPEG), made from the prompts in the project doc \"Nano Banana promptovi za gljive\"."
+  },
+  "mask": {
+    "white": 244,
+    "erode": 1
+  },
+  "rows": {
+    "rimTop": 194,
+    "rimFront": 420,
+    "base": 1008,
+    "soilBottom": 1020
+  },
+  "size": {
+    "capRadiusM": 0.035
+  },
+  "cap": {
+    "depth": 0.25,
+    "thickCentre": 0.16,
+    "thickRim": 0.035
+  },
+  "lobes": {
+    "seed": 213,
+    "vertical": 0.06,
+    "radial": 0.05,
+    "counts": [
+      3,
+      5,
+      8,
+      13
+    ]
+  },
+  "surfaces": {
+    "outer": {
+      "normal": 1.25,
+      "delight": 0.65,
+      "flatten": 0.5
+    },
+    "top": {
+      "normal": 1.0,
+      "delight": 0.75,
+      "flatten": 0.1
+    }
+  },
+  "base": {
+    "soil": 0.8,
+    "roots": 5,
+    "soilColour": "#3a2a1d",
+    "rootColour": "#4a3626"
+  },
+  "grade": {
+    "gain": 0.8,
+    "sat": 1.1
+  },
+  "tex": 1024,
+  "lods": [
+    {
+      "seg": 112,
+      "rows": 90
+    },
+    {
+      "seg": 36,
+      "rows": 34
+    }
+  ],
+  "credit": {
+    "name": "False chanterelle (Hygrophoropsis aurantiaca) model",
+    "licence": "Project asset, AI-generated reference"
+  }
+}

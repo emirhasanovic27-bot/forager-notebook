@@ -69,3 +69,10 @@ Run `cd pipeline && node refmodel-cap.mjs refmodels/<id>.json`. Shared helpers l
 - Image-to-3D services (Tripo, Meshy, Hunyuan3D) are an alternative route: they need an account, guess the hidden side, and produce heavy meshes that would need cleaning (simplify, re-bake, LODs) before use.
 
 Hand colour overrides in a cap-and-stem spec: `under.colour` (gills or pores) and `ring.colour` (ring albedo, applied after de-lighting so the image's detail stays). Use them when that part is in shadow in the image, as with the parasol.
+
+### White-background references (Nano Banana prompts, Dec 2026)
+The 19 species added on 2026-12-21 come from JPEG side views on plain white, made with the prompts in the project doc "Nano Banana promptovi za gljive".
+- `mask: { "white": 244, "erode": 1 }` (both builders): background = near-white pixels connected to the image border; white highlights inside the mushroom stay. `erode` trims the bright JPEG halo.
+- `cap.edgeRow` (refmodel-cap.mjs): the camera sits slightly below the cap, so between the cap's front edge and its widest row the photo shows gills or pores. Cap-top texels below `edgeRow` are mirrored back up onto the cap skin.
+- Funnel species (false chanterelle, saffron and woolly milkcaps, hedgehog) use `refmodel.mjs`; all others use `refmodel-cap.mjs` (morels as a cap with almost no underside).
+- Stump species with `cluster` in `species.js` (woodtuft, funeral bell) are placed as a tuft of model copies by `buildFromModel()`.

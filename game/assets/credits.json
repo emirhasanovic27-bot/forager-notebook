@@ -297,5 +297,195 @@
   ],
   "file": "assets/models/sp_porcini.glb",
   "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (26052 / 3140 triangles, WebP textures; pores underside drawn procedurally)"
+ },
+ {
+  "name": "Field mushroom (Agaricus campestris) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_field.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32364 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Yellow stainer (Agaricus xanthodermus) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_yellow_stainer.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32364 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Fly agaric (Amanita muscaria) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_fly_agaric.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32244 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Death cap (Amanita phalloides) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_death_cap.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32316 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Destroying angel (Amanita virosa) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_destroying_angel.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32244 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "St George's mushroom (Calocybe gambosa) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_st_georges.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32388 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Deadly webcap (Cortinarius rubellus) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_webcap.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32340 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Funeral bell (Galerina marginata) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_funeral_bell.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32340 / 3572 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Deadly fibrecap (Inosperma erubescens) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_fibrecap.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32556 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Sheathed woodtuft (Kuehneromyces mutabilis) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_woodtuft.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32340 / 3508 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Deadly dapperling (Lepiota brunneoincarnata) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_dapperling.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (32196 / 3444 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
+  "name": "Bitter bolete (Tylopilus felleus) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_bitter_bolete.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (28212 / 3636 triangles, WebP textures; pores underside drawn procedurally)"
+ },
+ {
+  "name": "Devil's bolete (Rubroboletus satanas) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_devils_bolete.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (28212 / 3636 triangles, WebP textures; pores underside drawn procedurally)"
+ },
+ {
+  "name": "Morel (Morchella esculenta) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_morel.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (28212 / 3764 triangles, WebP textures; pores underside drawn procedurally)"
+ },
+ {
+  "name": "False morel (Gyromitra esculenta) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_false_morel.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (28212 / 3700 triangles, WebP textures; pores underside drawn procedurally)"
+ },
+ {
+  "name": "False chanterelle (Hygrophoropsis aurantiaca) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_false_chanterelle.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel.mjs (20908 / 3044 triangles, 1024px WebP)"
+ },
+ {
+  "name": "Saffron milkcap (Lactarius deliciosus) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_saffron_milkcap.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel.mjs (20908 / 3044 triangles, 1024px WebP)"
+ },
+ {
+  "name": "Woolly milkcap (Lactarius torminosus) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_woolly_milkcap.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel.mjs (20908 / 3044 triangles, 1024px WebP)"
+ },
+ {
+  "name": "Hedgehog mushroom (Hydnum repandum) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_hedgehog.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel.mjs (20908 / 3044 triangles, 1024px WebP)"
  }
 ]

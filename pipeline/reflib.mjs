@@ -20,7 +20,17 @@ export async function loadRef(file, M = {}) {
     const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2], a = data[i * 4 + 3];
     IMG[i * 3] = r; IMG[i * 3 + 1] = g; IMG[i * 3 + 2] = b;
     if (useAlpha) mask[i] = a >= (M.alphaMin ?? 128) ? 1 : 0;
+    else if (M.white) mask[i] = Math.min(r, g, b) >= M.white && Math.max(r, g, b) - Math.min(r, g, b) <= 12 ? 0 : 1; // near-white = background candidate
     else { const mx = Math.max(r, g, b), mn = Math.min(r, g, b); mask[i] = ((mx - mn) / (mx + 1) > M.satMin || mx < M.darkMax) ? 1 : 0; } }
+  if (!useAlpha && M.white) { // plain white background (AI cut-outs on white): flood the near-white pixels from the border;
+    // near-white pixels that are not connected to it (highlights on a white cap) stay mushroom
+    const bg = new Uint8Array(W * H), q = new Int32Array(W * H); let h = 0, t = 0;
+    const push = p => { if (!mask[p] && !bg[p]) { bg[p] = 1; q[t++] = p; } };
+    for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); } for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+    while (h < t) { const p = q[h++], x = p % W; if (x > 0) push(p - 1); if (x < W - 1) push(p + 1); if (p >= W) push(p - W); if (p < W * (H - 1)) push(p + W); }
+    for (let i = 0; i < W * H; i++) mask[i] = bg[i] ? 0 : 1;
+    if (M.erode) for (let k = 0; k < M.erode; k++) { const m2 = mask.slice(); // trim the bright JPEG halo round the outline
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (m2[i] && (!m2[i - 1] || !m2[i + 1] || !m2[i - W] || !m2[i + W])) mask[i] = 0; } } }
   { // keep the largest connected piece
     const lab = new Int32Array(W * H), q = new Int32Array(W * H); let best = 0, bestN = 0, L = 0;
     for (let s = 0; s < W * H; s++) { if (!mask[s] || lab[s]) continue; L++; let h = 0, t = 0; q[t++] = s; lab[s] = L;

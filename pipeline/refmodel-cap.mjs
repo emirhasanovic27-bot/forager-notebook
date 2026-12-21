@@ -113,6 +113,9 @@ function gillPlates() {
 const [Tw, Th] = S.tex.body, col = new Float32Array(Tw * Th * 3), valid = new Uint8Array(Tw * Th), region = [];
 // The camera sees about a quarter of the way round. That strip (+-45 deg about the facing direction) is
 // repeated 4 times round the mushroom, cross-faded over OV radians at each join so no seam or mirror shows.
+// cap.edgeRow: with the camera a little below the cap, the front of the photo shows the underside between the cap's
+// front edge and the widest row. Cap-top texels below that edge are mirrored back up onto the cap's own skin.
+const edgeY = (row, si) => si === 2 && S.cap.edgeRow && row > S.cap.edgeRow ? S.cap.edgeRow - 3 - (row - S.cap.edgeRow) : row;
 const QW = Math.PI / 4, OV = Math.PI / 14, segs3 = [segStem, segEnv, segTop];
 for (let ty = 0; ty < Th; ty++) {
   const v = 1 - (ty + .5) / Th, si = v < vOff[1] ? 0 : v < vOff[2] ? 1 : 2, p = at(segs3[si], clamp((v - vOff[si]) / vLen[si], 0, 1));
@@ -120,7 +123,7 @@ for (let ty = 0; ty < Th; ty++) {
   for (let tx = 0; tx < Tw; tx++) {
     const phi = (tx + .5) / Tw * Math.PI * 2, dq = ((phi + QW) % (2 * QW) + 2 * QW) % (2 * QW) - QW;
     const e = QW - Math.abs(dq), wN = e < OV ? .5 * (1 - e / OV) : 0;
-    const samp = ang => { const ix = cBase + p.ox + p.r * Math.sin(ang * spread), iy = p.row, ok = (x, y) => ref.inMask(x, y);
+    const samp = ang => { const ix = cBase + p.ox + p.r * Math.sin(ang * spread), iy = edgeY(p.row, si), ok = (x, y) => ref.inMask(x, y);
       return ok(ix, iy) && ok(ix + 3, iy) && ok(ix - 3, iy) && ok(ix, iy + 3) && ok(ix, iy - 3) ? ref.px(ix, iy) : null; };
     const sampIn = ang => { for (let f = 1; f > .1; f -= .08) { const c = samp(ang * f); if (c) return c; } return null; };
     let c = sampIn(dq); const cN = wN > 0 ? sampIn(dq - Math.sign(dq) * 2 * QW) : null;
