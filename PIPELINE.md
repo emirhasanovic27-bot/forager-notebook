@@ -67,3 +67,5 @@ Run `cd pipeline && node refmodel-cap.mjs refmodels/<id>.json`. Shared helpers l
 - The far side of the mushroom is a repeat of the visible side. Fine for natural shapes; not for one-off marks.
 - AI-generated reference images can get species details wrong. Check each one against a field guide before using it (ridge forking, gill spacing, ring, volva, colours).
 - Image-to-3D services (Tripo, Meshy, Hunyuan3D) are an alternative route: they need an account, guess the hidden side, and produce heavy meshes that would need cleaning (simplify, re-bake, LODs) before use.
+
+Hand colour overrides in a cap-and-stem spec: `under.colour` (gills or pores) and `ring.colour` (ring albedo, applied after de-lighting so the image's detail stays). Use them when that part is in shadow in the image, as with the parasol.
