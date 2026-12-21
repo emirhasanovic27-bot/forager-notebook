@@ -1,9 +1,9 @@
 {
   "id": "porcini",
-  "image": "../ref/porcini.png",
+  "image": "../ref/porcini.webp",
   "source": {
-    "kind": "supplied",
-    "tool": "Reference cut-out supplied by Emir (origin to be confirmed)",
+    "kind": "ai-generated",
+    "tool": "Google Nano Banana (Gemini image model)",
     "by": "emirhasanovic27-bot",
     "date": "2026-12-21",
     "note": "Side view cut-out with alpha. The pore surface is only a thin strip in the image, so the pores are drawn procedurally in its colour."
@@ -26,5 +26,5 @@
   "grade": { "gain": 0.8, "sat": 1.05 },
   "tex": { "body": [1024, 1536], "under": 512 },
   "lods": [ { "seg": 96, "rows": 130 }, { "seg": 32, "rows": 40 } ],
-  "credit": { "name": "Porcini (Boletus edulis) model", "licence": "Project asset, built from a supplied reference image" }
+  "credit": { "name": "Porcini (Boletus edulis) model", "licence": "Project asset, AI-generated reference" }
 }

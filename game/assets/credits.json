@@ -280,8 +280,8 @@
  },
  {
   "name": "Porcini (Boletus edulis) model",
-  "source": "Reference cut-out supplied by Emir (origin to be confirmed)",
-  "licence": "Project asset, built from a supplied reference image",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
   "authors": [
    "emirhasanovic27-bot"
   ],

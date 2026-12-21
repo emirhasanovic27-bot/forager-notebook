@@ -38,4 +38,4 @@ Library: three.js r187 (MIT), loaded from the jsDelivr CDN.
 | Asset | Source | By | Licence | Our edits |
 |---|---|---|---|---|
 | Chanterelle (Cantharellus cibarius) model | Reference image made with Google Nano Banana 3 (Gemini image model), `pipeline/ref/chanterelle.webp` | emirhasanovic27-bot | Project asset, AI-generated reference | 3D model and textures built from the image by `pipeline/refmodel.mjs` |
-| Porcini (Boletus edulis) model | Reference cut-out supplied by Emir (origin to be confirmed; image not in the repo until then) | emirhasanovic27-bot | Project asset | 3D model and textures built from the image by `pipeline/refmodel-cap.mjs`; pore surface procedural |
+| Porcini (Boletus edulis) model | Reference image made with Google Nano Banana (Gemini image model), `pipeline/ref/porcini.webp` | emirhasanovic27-bot | Project asset, AI-generated reference | 3D model and textures built from the image by `pipeline/refmodel-cap.mjs`; pore surface procedural |
