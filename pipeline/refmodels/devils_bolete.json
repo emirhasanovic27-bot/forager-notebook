@@ -1,0 +1,118 @@
+{
+  "id": "devils_bolete",
+  "image": "../ref/devils_bolete.webp",
+  "source": {
+    "kind": "ai-generated",
+    "tool": "Google Nano Banana (Gemini image model)",
+    "by": "emirhasanovic27-bot",
+    "date": "2026-12-21",
+    "note": "Side view on a plain white background (JPEG), made from the prompts in the project doc \"Nano Banana promptovi za gljive\"."
+  },
+  "mask": {
+    "white": 244,
+    "erode": 1
+  },
+  "rows": {
+    "capTop": 150,
+    "margin": 506,
+    "stemTop": 563,
+    "base": 992,
+    "soilBottom": 1004
+  },
+  "size": {
+    "capRadiusM": 0.08
+  },
+  "cap": {
+    "thickCentre": 0.35,
+    "thickRim": 0.03,
+    "edgeRow": 366
+  },
+  "under": {
+    "kind": "pores",
+    "sample": [
+      146,
+      494,
+      259,
+      524
+    ],
+    "cellPx": 4,
+    "poreFrac": 0.34,
+    "pitDark": 0.45,
+    "normal": 1.2
+  },
+  "apex": {
+    "blend": 0.5,
+    "patch": [
+      278,
+      238,
+      543,
+      373
+    ]
+  },
+  "lobes": {
+    "seed": 141,
+    "vertical": 0.02,
+    "radial": 0.02,
+    "counts": [
+      2,
+      3,
+      5,
+      8
+    ]
+  },
+  "stemWobble": 0.02,
+  "surfaces": {
+    "stem": {
+      "normal": 1.3,
+      "delight": 0.55,
+      "flatten": 0.1
+    },
+    "under": {
+      "normal": 1,
+      "delight": 0.6,
+      "flatten": 0
+    },
+    "top": {
+      "spread": 0.75,
+      "normal": 1,
+      "delight": 0.55,
+      "flatten": 0.1
+    }
+  },
+  "material": {
+    "roughness": 0.7,
+    "underRoughness": 0.85
+  },
+  "base": {
+    "soil": 0.9,
+    "height": 0.6,
+    "roots": 6,
+    "soilColour": "#3a2a1d",
+    "rootColour": "#4a3626"
+  },
+  "grade": {
+    "gain": 0.8,
+    "sat": 1.05
+  },
+  "tex": {
+    "body": [
+      1024,
+      1536
+    ],
+    "under": 512
+  },
+  "lods": [
+    {
+      "seg": 96,
+      "rows": 140
+    },
+    {
+      "seg": 32,
+      "rows": 42
+    }
+  ],
+  "credit": {
+    "name": "Devil's bolete (Rubroboletus satanas) model",
+    "licence": "Project asset, AI-generated reference"
+  }
+}

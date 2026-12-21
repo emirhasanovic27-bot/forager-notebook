@@ -238,11 +238,18 @@ function buildFromModel(sp,seed,opts){
   const src=ASSET.species[sp.id],r=rng(seed+17),root=new THREE.Group();
   const lod=src.getObjectByName(opts.close?'lod0':'lod1')||src.children[0];
   // keep the node's own transform: meshopt quantisation stores the mesh scale and offset there
-  const one=new THREE.Group(),mesh=lod.clone();mesh.visible=true;one.add(mesh);
-  const s=.82+r()*.36;one.scale.set(s*(.92+r()*.16),s*(.94+r()*.12),s*(.92+r()*.16));
-  one.rotation.set((r()-.5)*.12,r()*6.283,(r()-.5)*.12);
-  one.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  root.add(one);
+  // stump species (woodtuft, funeral bell) grow in tufts: extra, smaller copies leaning outwards round the first
+  const count=sp.cluster&&!opts.single?sp.cluster:1,capR=(sp.m&&sp.m.R)||.03;
+  for(let k=0;k<count;k++){
+    const one=new THREE.Group(),mesh=lod.clone();mesh.visible=true;one.add(mesh);
+    const s=(k?.55+r()*.4:1)*(.82+r()*.36);one.scale.set(s*(.92+r()*.16),s*(.94+r()*.12),s*(.92+r()*.16));
+    one.rotation.set((r()-.5)*.12,r()*6.283,(r()-.5)*.12);
+    if(k){const an=k/count*6.283+r(),d=capR*(1.3+r()*.5),lean=.2+r()*.25;one.position.set(Math.cos(an)*d,0,Math.sin(an)*d);
+      const tilt=new THREE.Group();tilt.rotation.set(Math.sin(an)*lean,0,-Math.cos(an)*lean);tilt.add(one);one.position.set(0,0,0);tilt.position.set(Math.cos(an)*d,0,Math.sin(an)*d);
+      tilt.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});root.add(tilt);continue;}
+    one.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    root.add(one);
+  }
   const bb=new THREE.Box3().setFromObject(root);root.userData.height=bb.max.y;root.userData.size=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z,bb.max.y)*1.05;
   return root;
 }

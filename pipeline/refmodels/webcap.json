@@ -1,0 +1,119 @@
+{
+  "id": "webcap",
+  "image": "../ref/webcap.webp",
+  "source": {
+    "kind": "ai-generated",
+    "tool": "Google Nano Banana (Gemini image model)",
+    "by": "emirhasanovic27-bot",
+    "date": "2026-12-21",
+    "note": "Side view on a plain white background (JPEG), made from the prompts in the project doc \"Nano Banana promptovi za gljive\"."
+  },
+  "mask": {
+    "white": 244,
+    "erode": 1
+  },
+  "rows": {
+    "capTop": 71,
+    "margin": 404,
+    "stemTop": 464,
+    "base": 1084,
+    "soilBottom": 1096
+  },
+  "size": {
+    "capRadiusM": 0.03
+  },
+  "cap": {
+    "thickCentre": 0.15,
+    "thickRim": 0.03,
+    "edgeRow": 330
+  },
+  "under": {
+    "kind": "gills",
+    "sample": [
+      176,
+      398,
+      280,
+      422
+    ],
+    "count": 90,
+    "depth": 0.07,
+    "freeGap": 1.3,
+    "shortFrac": 0.9,
+    "normal": 2
+  },
+  "apex": {
+    "blend": 0.5,
+    "patch": [
+      298,
+      161,
+      540,
+      298
+    ]
+  },
+  "lobes": {
+    "seed": 99,
+    "vertical": 0.02,
+    "radial": 0.02,
+    "counts": [
+      2,
+      3,
+      5,
+      8
+    ]
+  },
+  "stemWobble": 0.02,
+  "surfaces": {
+    "stem": {
+      "normal": 1.3,
+      "delight": 0.55,
+      "flatten": 0.1
+    },
+    "under": {
+      "normal": 1,
+      "delight": 0.6,
+      "flatten": 0
+    },
+    "top": {
+      "spread": 0.75,
+      "normal": 1,
+      "delight": 0.55,
+      "flatten": 0.1
+    }
+  },
+  "material": {
+    "roughness": 0.7,
+    "underRoughness": 0.85
+  },
+  "base": {
+    "soil": 0.9,
+    "height": 0.6,
+    "roots": 6,
+    "soilColour": "#3a2a1d",
+    "rootColour": "#4a3626"
+  },
+  "grade": {
+    "gain": 0.8,
+    "sat": 1.05
+  },
+  "tex": {
+    "body": [
+      1024,
+      1536
+    ],
+    "under": 512
+  },
+  "lods": [
+    {
+      "seg": 96,
+      "rows": 140
+    },
+    {
+      "seg": 32,
+      "rows": 42
+    }
+  ],
+  "credit": {
+    "name": "Deadly webcap (Cortinarius rubellus) model",
+    "licence": "Project asset, AI-generated reference"
+  }
+}
