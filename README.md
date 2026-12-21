@@ -2,6 +2,8 @@
 
 A 3D browser game about learning real European forest mushrooms. Walk an open forest, pick mushrooms, inspect them (cap, gills, ring, volva, smell, spore print), and sort them into edible, poisonous or "not sure". Rare finds score more, mildly poisonous mistakes cost points, and a deadly misidentification wipes your score. A journal records every species you have learned, and the mentor Vesna explains what you got wrong.
 
+Every day starts and ends at your cabin on the forest edge. Edible finds go to the pantry, where fresh mushrooms lose value each day. Cook real European dishes in the kitchen (porcini risotto, morels in cream, kulajda, salted saffron milkcaps and more), dry porcini and morels so they keep, and sell at the village market, where prices fall if you flood it and one item is in demand each day. Knowledge and coins are separate: knowledge comes from correct identification, coins from the market.
+
 **Play it:** https://emirhasanovic27-bot.github.io/forager-notebook/ (first beta: [/beta/](https://emirhasanovic27-bot.github.io/forager-notebook/beta/))
 
 Built with [three.js](https://threejs.org) r187, no bundler, no framework.
@@ -32,6 +34,8 @@ Every push to `main` runs `.github/workflows/pages.yml`, which builds the game a
 |---|---|
 | `src/` | Game source in numbered files, concatenated in order by `build2.sh` |
 | `src/species.js` | The 22 real species: traits, edibility, look-alikes, rarity |
+| `src/recipes.js` | Market prices, shelf life and the 15 real European recipes |
+| `src/07_cabin.js` | Cabin screen: pantry, kitchen and market |
 | `game/assets/` | Processed assets: models (`.glb`, meshopt), HDR skies, WebP textures, leaf atlases, `credits.json` |
 | `pipeline/` | Asset pipeline: `fetch.py` downloads from Poly Haven and ambientCG, `build.mjs` optimises them |
 | `tools/` | Headless Chrome screenshot scripts for visual checks |

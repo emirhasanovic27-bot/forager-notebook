@@ -200,13 +200,69 @@ function buildCabin(){
   {const ang=Math.atan2(1.85,W/2),run=W/2+.65,RL=run/Math.cos(ang);
    for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(RL,.14,D+1.2),roofMat);m.rotation.z=-s*ang;m.position.set(s*run/2,2.95+1.85-run/2*Math.tan(ang)+.09,0);m.castShadow=m.receiveShadow=true;cab.add(m);}}
   const gable=new THREE.Shape([new THREE.Vector2(-W/2,0),new THREE.Vector2(W/2,0),new THREE.Vector2(0,1.85)]);
-  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.ShapeGeometry(gable),roofMat);m.position.set(0,2.95,s*D/2);if(s<0)m.rotation.y=Math.PI;cab.add(m);}
+  const gableMat=new THREE.MeshStandardMaterial({map:plank,roughness:.9,side:THREE.DoubleSide,color:0xa08870});
+  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.ShapeGeometry(gable),gableMat);m.position.set(0,2.95,s*D/2);if(s<0)m.rotation.y=Math.PI;cab.add(m);}
   const door=new THREE.Mesh(new THREE.BoxGeometry(1.05,2.05,.08),new THREE.MeshStandardMaterial({map:plank,color:0x8a6a50}));door.position.set(0,1.03,-D/2);cab.add(door);
-  const win=new THREE.Mesh(new THREE.PlaneGeometry(.9,.7),new THREE.MeshStandardMaterial({color:0x1a1208,emissive:0xffa040,emissiveIntensity:2.5}));win.position.set(1.6,1.5,-D/2-.2);win.rotation.y=Math.PI;cab.add(win);
+  // window: warm glow behind a cross of mullions in a plank frame
+  {const glow=canvasTex('cabinwin',128,128,(g,w,h)=>{const gr=g.createRadialGradient(w*.45,h*.55,4,w/2,h/2,w*.75);gr.addColorStop(0,'#ffd890');gr.addColorStop(.5,'#e8913a');gr.addColorStop(1,'#5a2a10');g.fillStyle=gr;g.fillRect(0,0,w,h);
+     g.fillStyle='rgba(40,20,8,.55)';g.fillRect(w*.08,h*.62,w*.35,h*.3);g.fillRect(w*.6,h*.2,w*.08,h*.5);});
+   const win=new THREE.Mesh(new THREE.PlaneGeometry(.9,.7),new THREE.MeshStandardMaterial({color:0x000000,emissive:0xffffff,emissiveMap:glow,emissiveIntensity:1.6}));win.position.set(1.6,1.5,-D/2-.2);win.rotation.y=Math.PI;cab.add(win);
+   const fm=new THREE.MeshStandardMaterial({map:plank,color:0x6a4a34,roughness:.9});
+   for(const[w2,h2,x,y]of[[1.06,.09,0,.39],[1.06,.09,0,-.39],[.09,.86,.49,0],[.09,.86,-.49,0],[.04,.7,0,0],[.9,.04,0,0]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w2,h2,.06),fm);b.position.set(1.6+x,1.5+y,-D/2-.22);cab.add(b);}
+   const sill=new THREE.Mesh(new THREE.BoxGeometry(1.15,.06,.2),fm);sill.position.set(1.6,1.07,-D/2-.28);cab.add(sill);}
   const lamp=new THREE.PointLight(0xffa050,6,7,2);lamp.position.set(1.6,1.6,-D/2-.6);cab.add(lamp);cabinLamp=lamp;
   const chim=new THREE.Mesh(new THREE.BoxGeometry(.7,2.2,.7),new THREE.MeshStandardMaterial({map:ASSET.tex.ground_mud_diff,color:0x9a9088,roughness:1}));chim.position.set(-1.4,3.9,.8);chim.castShadow=true;cab.add(chim);
-  cab.add(walls);cab.position.set(0,heightAt(0,12)-.1,12);scene.add(cab);trees.push({x:0,z:12,r:3,kind:'cabin'});
+  cab.add(walls);buildCabinYard(cab,W,D,logMat,plank);cab.position.set(0,heightAt(0,12)-.1,12);scene.add(cab);trees.push({x:0,z:12,r:3,kind:'cabin'});
+  cabinGroup=cab;
 }
+// Porch, bench, woodpile, drying rack with mushrooms, sign, basket and chimney smoke: the cabin is home.
+let cabinGroup=null,smoke=[];
+function buildCabinYard(cab,W,D,logMat,plank){
+  const T=ASSET.tex,F=-D/2;// front wall plane (local z)
+  const wood=new THREE.MeshStandardMaterial({map:plank,roughness:.92,color:0xc8a888});
+  const dark=new THREE.MeshStandardMaterial({map:plank,roughness:.95,color:0x7a6050});
+  const add=(geo,mat,x,y,z,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(0,ry,rz);m.castShadow=m.receiveShadow=true;cab.add(m);return m;};
+  // porch deck and two posts holding a small roof over the door
+  add(new THREE.BoxGeometry(W+.4,.12,1.6),wood,0,.06,F-.8);
+  for(const s of[-1,1]){add(new THREE.CylinderGeometry(.08,.09,2.5,8),logMat,s*1.15,1.3,F-1.5);}
+  {const pr=add(new THREE.BoxGeometry(2.8,.1,1.9),dark,0,2.62,F-.75);pr.rotation.x=.18;}
+  // bench left of the door
+  add(new THREE.BoxGeometry(1.4,.07,.38),wood,-1.75,.5,F-.32);
+  for(const s of[-1,1])add(new THREE.BoxGeometry(.07,.42,.34),dark,-1.75+s*.6,.28,F-.32);
+  // woodpile against the right wall
+  {const lg=new THREE.CylinderGeometry(.11,.11,.7,9);lg.rotateX(Math.PI/2);const parts=[];const r=rng(77);
+   for(let row=0;row<5;row++)for(let i=0;i<9-row;i++){const g=lg.clone();g.translate(0,.12+row*.2,(i-(8-row)/2)*.23+(r()-.5)*.03);parts.push(g);}
+   const pile=new THREE.Mesh(BGU.mergeGeometries(parts),new THREE.MeshStandardMaterial({map:T.bark_oak_diff,normalMap:T.bark_oak_nor,color:0xa08060,roughness:1}));
+   pile.position.set(W/2+.55,0,.2);pile.castShadow=pile.receiveShadow=true;cab.add(pile);
+   const ends=new THREE.MeshStandardMaterial({color:0xd9b98a,roughness:.9});
+   for(let row=0;row<5;row++)for(let i=0;i<9-row;i++){const c=new THREE.Mesh(new THREE.CircleGeometry(.1,9),ends);c.position.set(W/2+.55,.12+row*.2,.2+(i-(8-row)/2)*.23);c.rotation.y=Math.PI/2;c.position.x+=.351;cab.add(c);}}
+  // drying rack on the porch: a pole between two posts, mushrooms hung on strings
+  {const x0=W/2+.45,z0=F-.3,z1=F-1.7;add(new THREE.CylinderGeometry(.04,.04,1.6,6),dark,x0,.8,z0);add(new THREE.CylinderGeometry(.04,.04,1.6,6),dark,x0,.8,z1);
+   const pole=add(new THREE.CylinderGeometry(.03,.03,1.45,6),dark,x0,1.55,(z0+z1)/2);pole.rotation.x=Math.PI/2;
+   const str=new THREE.MeshBasicMaterial({color:0x3a3024});
+   ['porcini','morel','chanterelle','porcini','parasol'].forEach((id,i)=>{const z=z0-.15-i*.27;const m=buildMushroom(SPI[id],900+i*13,{single:true});
+     const sz=m.userData.size||.1;m.scale.setScalar(.22/sz);m.rotation.set(Math.PI,i*1.3,0);m.position.set(x0,1.3-i%2*.08,z);cab.add(m);
+     const s=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.2,3),str);s.position.set(x0,1.45,z);cab.add(s);});}
+  // sign over the porch roof
+  {const tex=canvasTex('cabinsign',512,128,(g,w,h)=>{g.fillStyle='#5a4030';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.25)';for(let y=0;y<h;y+=9)g.fillRect(0,y,w,1);
+     g.strokeStyle='#3a281c';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);g.fillStyle='#f3e6c4';g.font='600 54px Georgia, serif';g.textAlign='center';g.textBaseline='middle';g.fillText("Forager's Cabin",w/2,h/2+3);});
+   const sign=add(new THREE.BoxGeometry(1.7,.42,.05),[dark,dark,dark,dark,new THREE.MeshStandardMaterial({map:tex,roughness:.8}),new THREE.MeshStandardMaterial({map:tex,roughness:.8})],0,2.95,F-1.6);sign.rotation.y=Math.PI;}
+  // a wicker basket by the door
+  {const bm=new THREE.MeshStandardMaterial({color:0xa07a48,roughness:.9,map:T.bark_pine_diff});
+   const b=add(new THREE.CylinderGeometry(.26,.19,.26,16,1,true),bm,.95,.25,F-.45);b.material.side=THREE.DoubleSide;
+   const h=add(new THREE.TorusGeometry(.22,.018,6,18,Math.PI),bm,.95,.38,F-.45);h.rotation.y=.4;}
+  // lantern on the right porch post
+  {const frame=new THREE.MeshStandardMaterial({color:0x1c1610,roughness:.6,metalness:.5});
+   add(new THREE.BoxGeometry(.03,.03,.22),frame,1.15,2.25,F-1.62);
+   const l=add(new THREE.CylinderGeometry(.05,.06,.14,8),new THREE.MeshStandardMaterial({color:0x000000,emissive:0xff9a40,emissiveIntensity:2.2}),1.15,2.1,F-1.75);cabinLantern=l;
+   add(new THREE.ConeGeometry(.08,.07,8),frame,1.15,2.21,F-1.75);add(new THREE.CylinderGeometry(.07,.07,.02,8),frame,1.15,2.02,F-1.75);}
+  // chimney smoke: soft sprites rising and fading
+  const st=canvasTex('smoke',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(235,235,232,.55)');gr.addColorStop(.6,'rgba(220,220,218,.18)');gr.addColorStop(1,'rgba(220,220,218,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+  for(let i=0;i<16;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:st,transparent:true,depthWrite:false,opacity:0}));s.userData.t=i/16;cab.add(s);smoke.push(s);}
+}
+let cabinLantern=null;
+function updateCabinFx(dt,T){for(const s of smoke){let t=s.userData.t+dt*.07;if(t>1)t-=1;s.userData.t=t;
+  s.position.set(-1.4+Math.sin(T*.3+t*5)*.25+t*1.6,5.0+t*4.5,.8+t*.6);s.scale.setScalar(.6+t*2.4);s.material.opacity=Math.sin(Math.PI*Math.min(1,t*1.4))*.5;}}
 let cabinLamp=null;
 // ---------- Collision grid ----------
 const GRID=4,grid=new Map();

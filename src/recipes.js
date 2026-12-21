@@ -1,0 +1,31 @@
+// ---- Economy data: raw prices, shelf life, recipes ----
+// Raw mushrooms: base market price in coins and how many days they keep before going bad.
+const RAW = {
+  chanterelle:{price:6,shelf:5}, porcini:{price:12,shelf:3}, parasol:{price:5,shelf:2},
+  field:{price:4,shelf:2}, morel:{price:15,shelf:2}, st_georges:{price:8,shelf:3},
+  hedgehog:{price:6,shelf:4}, saffron_milkcap:{price:5,shelf:2}, woodtuft:{price:3,shelf:2},
+};
+// Real European dishes and preserves. ing: species id -> count, or any:n for any edible raw mushroom,
+// or a recipe id (for preserves made from other preserves). kind decides the icon and shelf life:
+// plate/bowl = cooked dish (keeps 2 days), jar/dried/powder = preserve (never goes bad).
+const RECIPES = [
+ {id:'eierschwammerl',name:'Chanterelles with scrambled eggs',origin:'Austria',local:'Eierschwammerl mit Ei',ing:{chanterelle:2},val:26,kind:'plate',sauce:'#f3d46a'},
+ {id:'champignons_toast',name:'Field mushrooms on toast',origin:'Britain',ing:{field:2},val:16,kind:'plate',sauce:'#c89a5a'},
+ {id:'parasol_schnitzel',name:'Breaded parasol caps',origin:'Central Europe',local:'Pohane sunčanice',ing:{parasol:2},val:20,kind:'plate',sauce:'#d9a04a'},
+ {id:'risotto_porcini',name:'Porcini risotto',origin:'Italy',local:'Risotto ai porcini',ing:{porcini:2},val:40,kind:'plate',sauce:'#efe2bf'},
+ {id:'hedgehog_saute',name:'Hedgehog mushrooms in butter',origin:'France',local:'Pieds-de-mouton sautés',ing:{hedgehog:2},val:24,kind:'plate',sauce:'#e9c060'},
+ {id:'stgeorge_omelette',name:"St George's mushroom omelette",origin:'England',ing:{st_georges:2},val:30,kind:'plate',sauce:'#f1d77a'},
+ {id:'morilles_creme',name:'Morels in cream',origin:'France',local:'Morilles à la crème',ing:{morel:2},val:48,kind:'plate',sauce:'#f4ecd6'},
+ {id:'stockschwamm_suppe',name:'Sheathed woodtuft soup',origin:'Germany',local:'Stockschwämmchensuppe',ing:{woodtuft:3},val:18,kind:'bowl',sauce:'#c9a46a'},
+ {id:'kulajda',name:'Kulajda',origin:'Czechia',note:'Creamy dill soup with potatoes, egg and mushrooms',ing:{any:2},val:22,kind:'bowl',sauce:'#efe6c8'},
+ {id:'gombapaprikas',name:'Mushroom paprikash',origin:'Hungary',local:'Gombapaprikás',ing:{porcini:1,any:2},val:38,kind:'bowl',sauce:'#d0582e'},
+ {id:'duxelles',name:'Duxelles',origin:'France',note:'Finely chopped mushrooms cooked down with shallots and butter',ing:{any:3},val:24,kind:'bowl',sauce:'#5a4430'},
+ {id:'ryzhiki',name:'Salted saffron milkcaps',origin:'Russia and Poland',local:'Solyonye ryzhiki',ing:{saffron_milkcap:3},val:30,kind:'jar',sauce:'#e0782e'},
+ {id:'dried_porcini',name:'Dried porcini',origin:'All of Europe',ing:{porcini:1},val:20,kind:'dried',sauce:'#a77a46'},
+ {id:'dried_morels',name:'Dried morels',origin:'All of Europe',ing:{morel:1},val:26,kind:'dried',sauce:'#6a4a2e'},
+ {id:'porcini_powder',name:'Porcini powder',origin:'Italy',note:'Dried porcini ground to a fragrant powder for sauces and stock',ing:{dried_porcini:2},val:52,kind:'powder',sauce:'#9a7044'},
+];
+const RECI = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
+const PRESERVE = new Set(['jar','dried','powder']);
+const DISH_SHELF = 2;
+const START_COINS = 20, HOSPITAL_BILL = 40, DOCTOR_BILL = 10, FIRST_COOK_KNOW = 15;
