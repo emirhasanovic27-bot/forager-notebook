@@ -52,22 +52,18 @@ Check the result: serve the repo root on 127.0.0.1:8765 and run
 
 In the game, `buildMushroom()` uses the model when `ASSET.species[id]` exists (with a random turn, size and slight squash per find) and falls back to the procedural builder otherwise.
 
+### Cap-and-stem species: `refmodel-cap.mjs`
+For a domed, conical or flat cap with gills or pores underneath (porcini first; parasol, fly agaric, russulas, boletes...).
+Run `cd pipeline && node refmodel-cap.mjs refmodels/<id>.json`. Shared helpers live in `pipeline/reflib.mjs`.
+- **Image**: a side view, camera about level, ideally a cut-out PNG with an alpha channel (the mask then comes from alpha; otherwise from colour as above).
+- **Profile** in three parts, all read straight from the silhouette: stem (from `rows.base` up to `rows.stemTop`, a ring is just part of it), underside (from the stem top out to `rows.margin`) and cap top (from `rows.margin` over the widest row to `rows.capTop`). `rows.margin` is the lowest row of the cap's side that the photo shows; below it the surface turns under.
+- **Underside** (`under`): its colour is the median of the `under.sample` box in the image. `kind: "pores"` draws jittered pits (`cellPx`, `poreFrac`, `pitDark`, `pitTint`); `kind: "gills"` draws radial gills (`count`) and, in lod0, adds real gill blades between the flesh and the silhouette's lower edge (`depth`, `freeGap` for free gills). It uses its own planar texture (`tex.under`).
+- **Apex and foot** (`apex.patch`, `foot.patch`): where the four strip copies meet, a flat patch of the photo (a box `[x0,y0,x1,y1]` on a camera-facing part) is laid on and colour-matched, so no star shows. `apex.blend` is the radius it covers, as a fraction of the cap radius.
+- **Surfaces** take `spread` (below 1 keeps the projection away from the silhouette's grazing edges; 0.7 suits a domed cap) besides `normal`, `delight`, `flatten`.
+- Debug images in `pipeline/raw/refmodels/<id>/`: `overlay.png` (outline, key rows, profile, sample box), `albedo.png`, `normal.png`, `under_albedo.png`, `under_normal.png`.
+
 ### Limits and next steps
 - The profile builder assumes a funnel or cup cap whose underside shows in a side view from above (chanterelle, horn of plenty, trumpet). Species with gills or pores under a domed cap (porcini, fly agaric, parasol) need a second view from below for the underside. Planned: a `views` list in the spec, one profile/texture source per surface.
 - The far side of the mushroom is a repeat of the visible side. Fine for natural shapes; not for one-off marks.
 - AI-generated reference images can get species details wrong. Check each one against a field guide before using it (ridge forking, gill spacing, ring, volva, colours).
 - Image-to-3D services (Tripo, Meshy, Hunyuan3D) are an alternative route: they need an account, guess the hidden side, and produce heavy meshes that would need cleaning (simplify, re-bake, LODs) before use.
-
-
-## Gilled species without a usable photo: `pipeline/gillmodel.mjs`
-First species: the parasol (`game/assets/models/sp_parasol.glb`). Use it when the reference photos have a busy background (grass, leaves) or an unknown licence.
-The photos are only looked at: proportions and colours are measured by hand and written into `pipeline/refmodels/<id>.json` (`source.measured`, `size`, `cap`, `gills`, `ring`, `palette`). **No photo pixels go into the model and the photos are not committed.**
-
-What it builds, all procedural:
-- cap top with planar UVs: pale woolly felt with radial fibres, a brown centre that breaks into torn scales (large and crowded inside, small and sparse at the margin), dark umbo, ragged margin;
-- cap underside textured with radial gill lines, plus real two-sided gill blades in `lod0` (full gills free of the stem, 1 to 2 shorter ones between);
-- stem with a bulbous base, a slight lean and a snakeskin pattern (broken zig-zag bands of scales, smoother above the ring);
-- a thick, slightly tilted double ring that sits loose on the stem; a small soil clump.
-
-Run `cd pipeline && node gillmodel.mjs refmodels/<id>.json`, then add the id to `SPECIES_MODELS`. Debug textures go to `pipeline/raw/refmodels/<id>/`. About 760 KB; `lod0` about 37k triangles, `lod1` about 3k.
-To make another gilled species (fly agaric, dapperling, field mushroom), copy `parasol.json` and change sizes, palette and pattern settings; a new surface pattern needs a new branch in `texCapTop()` or `texStem()`.

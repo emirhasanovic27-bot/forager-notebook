@@ -38,4 +38,5 @@ Library: three.js r187 (MIT), loaded from the jsDelivr CDN.
 | Asset | Source | By | Licence | Our edits |
 |---|---|---|---|---|
 | Chanterelle (Cantharellus cibarius) model | Reference image made with Google Nano Banana 3 (Gemini image model), `pipeline/ref/chanterelle.webp` | emirhasanovic27-bot | Project asset, AI-generated reference | 3D model and textures built from the image by `pipeline/refmodel.mjs` |
-| Parasol (Macrolepiota procera) model | Shape and colours measured from two reference photos (not included); procedural textures | emirhasanovic27-bot | Project asset | Built by `pipeline/gillmodel.mjs` |
+| Porcini (Boletus edulis) model | Reference image made with Google Nano Banana (Gemini image model), `pipeline/ref/porcini.webp` | emirhasanovic27-bot | Project asset, AI-generated reference | 3D model and textures built from the image by `pipeline/refmodel-cap.mjs`; pore surface procedural |
+| Parasol (Macrolepiota procera) model | Reference image made with Google Nano Banana (Gemini image model), `pipeline/ref/parasol.webp` | emirhasanovic27-bot | Project asset, AI-generated reference | 3D model and textures built from the image by `pipeline/refmodel-cap.mjs`; gills procedural in a fixed cream colour |

@@ -287,5 +287,15 @@
   ],
   "file": "assets/models/sp_parasol.glb",
   "edits": "Built by pipeline/gillmodel.mjs (37148 / 3064 triangles, procedural WebP textures)"
+ },
+ {
+  "name": "Porcini (Boletus edulis) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_porcini.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (26052 / 3140 triangles, WebP textures; pores underside drawn procedurally)"
  }
 ]
