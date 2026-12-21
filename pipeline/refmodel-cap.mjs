@@ -146,6 +146,14 @@ function patchEnd(rowsIn, rowsRef, rb, Pb, full) {
   if (S.apex?.patch) { const rb = Rpx * (S.apex.blend ?? .3); patchEnd(rows(2, p => p.r < rb), rows(2, p => p.r >= rb), rb, S.apex.patch); }
   if (S.foot?.patch) { const hb = half(R.base); patchEnd(rows(0, p => p.y < 0), rows(0, p => p.y >= 0 && p.y < hb * .4), hb * 1.05, S.foot.patch, true); } }
 const bodyTex = finishTexture(col, Tw, Th, region, S.surfaces, S.grade);
+// ring.colour: the ring often sits in the cap's shadow in the image (grey-blue). Recolour its albedo by hand,
+// keeping the image's light/dark detail. Done after de-lighting, which would pull it back to the stem's tone.
+if (S.ring?.colour) { const A = bodyTex.albedo, tc = S.ring.colour.match(/[0-9a-f]{2}/gi).map(h => parseInt(h, 16)), rowsR = [];
+  for (let ty = 0; ty < Th; ty++) { const v = 1 - (ty + .5) / Th; if (v >= vOff[1]) continue; const p = at(segStem, clamp(v / vLen[0], 0, 1)); if (p.ringW > 0) rowsR.push([ty, smooth(clamp(p.ringW * 4, 0, 1))]); }
+  const L = i => .2126 * A[i * 3] + .7152 * A[i * 3 + 1] + .0722 * A[i * 3 + 2]; let m = 0, n = 0;
+  for (const [ty] of rowsR) for (let tx = 0; tx < Tw; tx++) { m += L(ty * Tw + tx); n++; } m /= Math.max(1, n);
+  for (const [ty, w] of rowsR) for (let tx = 0; tx < Tw; tx++) { const i = ty * Tw + tx, k = clamp(L(i) / m, .7, 1.12);
+    for (let c = 0; c < 3; c++) A[i * 3 + c] = clamp(Math.round(lerp(A[i * 3 + c], tc[c] * k, w)), 0, 255); } }
 
 // ---------- 6. underside texture (planar, procedural): gills or pores in the colour sampled from the image ----------
 // under.colour (an sRGB hex albedo) overrides the colour sampled from under.sample, e.g. when the photo's underside is in shadow

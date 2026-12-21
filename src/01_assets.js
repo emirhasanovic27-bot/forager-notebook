@@ -17,7 +17,7 @@ const BARKS=['bark_pine','bark_oak'];
 const ATLASES=['leaf_fir','leaf_oak','leaf_oak_autumn','leaf_birch','leaf_birch_autumn','leaf_spring'];
 // Species models built from a reference image by pipeline/refmodel.mjs (see PIPELINE.md). A species without one
 // falls back to the procedural builder in 05_mushrooms.js.
-const SPECIES_MODELS=['chanterelle','porcini'];
+const SPECIES_MODELS=['chanterelle','porcini','parasol'];
 const MODELS=['fern_02','shrub_03','nettle_plant','dandelion_01','rock_moss_set_01','rock_moss_set_02','tree_stump_01','tree_stump_02','dead_tree_trunk','dry_branches_medium_01'];
 async function loadAll(){
   const jobs=[];

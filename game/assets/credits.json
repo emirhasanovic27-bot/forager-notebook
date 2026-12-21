@@ -279,6 +279,16 @@
   "edits": "3D model and textures built from the reference image by pipeline/refmodel.mjs (21068 / 3204 triangles, 1024px WebP)"
  },
  {
+  "name": "Parasol (Macrolepiota procera) model",
+  "source": "Reference image made with Google Nano Banana (Gemini image model)",
+  "licence": "Project asset, AI-generated reference",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_parasol.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (35412 / 3876 triangles, WebP textures; gills underside drawn procedurally)"
+ },
+ {
   "name": "Porcini (Boletus edulis) model",
   "source": "Reference image made with Google Nano Banana (Gemini image model)",
   "licence": "Project asset, AI-generated reference",
