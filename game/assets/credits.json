@@ -487,5 +487,27 @@
   ],
   "file": "assets/models/sp_hedgehog.glb",
   "edits": "3D model and textures built from the reference image by pipeline/refmodel.mjs (20908 / 3044 triangles, 1024px WebP)"
+ },
+ {
+  "name": "Generic hand (left)",
+  "source": "WebXR Input Profiles (npm @webxr-input-profiles/assets 1.0.20)",
+  "page": "https://github.com/immersive-web/webxr-input-profiles",
+  "licence": "MIT",
+  "authors": [
+   "Amazon.com, Inc. and contributors"
+  ],
+  "file": "assets/models/hand_left.glb",
+  "edits": "posed into a grip in code, skin material replaced"
+ },
+ {
+  "name": "Generic hand (right)",
+  "source": "WebXR Input Profiles (npm @webxr-input-profiles/assets 1.0.20)",
+  "page": "https://github.com/immersive-web/webxr-input-profiles",
+  "licence": "MIT",
+  "authors": [
+   "Amazon.com, Inc. and contributors"
+  ],
+  "file": "assets/models/hand_right.glb",
+  "edits": "posed into a grip in code, skin material replaced"
  }
 ]

@@ -18,7 +18,7 @@ const ATLASES=['leaf_fir','leaf_oak','leaf_oak_autumn','leaf_birch','leaf_birch_
 // Species models built from a reference image by pipeline/refmodel.mjs (see PIPELINE.md). A species without one
 // falls back to the procedural builder in 05_mushrooms.js.
 const SPECIES_MODELS=['chanterelle','porcini','parasol','false_chanterelle','dapperling','bitter_bolete','devils_bolete','field','yellow_stainer','death_cap','destroying_angel','fly_agaric','morel','false_morel','st_georges','fibrecap','hedgehog','saffron_milkcap','woolly_milkcap','woodtuft','funeral_bell','webcap'];
-const MODELS=['fern_02','shrub_03','nettle_plant','dandelion_01','rock_moss_set_01','rock_moss_set_02','tree_stump_01','tree_stump_02','dead_tree_trunk','dry_branches_medium_01'];
+const MODELS=['fern_02','shrub_03','nettle_plant','dandelion_01','rock_moss_set_01','rock_moss_set_02','tree_stump_01','tree_stump_02','dead_tree_trunk','dry_branches_medium_01','hand_left','hand_right'];
 async function loadAll(){
   const jobs=[];
   loadBar.add(GROUNDS.length*3+BARKS.length*3+ATLASES.length*2+MODELS.length+SPECIES_MODELS.length+1);
