@@ -1,0 +1,29 @@
+{
+  "id": "parasol",
+  "image": "../ref/parasol.webp",
+  "source": {
+    "kind": "ai-generated",
+    "tool": "Google Nano Banana (Gemini image model)",
+    "by": "emirhasanovic27-bot",
+    "date": "2026-12-21",
+    "note": "Side view cut-out with alpha. The gill strip in the image is in shadow, so the gill colour is set by hand (white to cream, as in field guides)."
+  },
+  "rows": { "capTop": 73, "stemTop": 367, "base": 985, "soilBottom": 1100 },
+  "ring": { "rows": [405, 528], "maxPx": 85, "wave": 0.08 },
+  "size": { "capRadiusM": 0.11 },
+  "cap": { "thickCentre": 0.12, "thickRim": 0.02 },
+  "under": { "kind": "gills", "colour": "#f0e8d4", "count": 110, "depth": 0.075, "freeGap": 1.35, "shortFrac": 0.9, "normal": 2.0 },
+  "lobes": { "seed": 23, "vertical": 0.03, "radial": 0.025, "counts": [3, 5, 8, 13] },
+  "stemWobble": 0.025,
+  "surfaces": {
+    "stem": { "normal": 1.2, "delight": 0.6, "flatten": 0.1 },
+    "under": { "normal": 1.0, "delight": 0.6, "flatten": 0.0 },
+    "top": { "normal": 1.6, "delight": 0.6, "flatten": 0.0 }
+  },
+  "material": { "roughness": 0.88, "underRoughness": 0.85 },
+  "base": { "soil": 0.75, "height": 0.6, "roots": 12, "soilColour": "#3a2a1d", "rootColour": "#4a3626" },
+  "grade": { "gain": 0.8, "sat": 1.05 },
+  "tex": { "body": [1024, 2048], "under": 1024 },
+  "lods": [ { "seg": 96, "rows": 150 }, { "seg": 32, "rows": 44 } ],
+  "credit": { "name": "Parasol (Macrolepiota procera) model", "licence": "Project asset, AI-generated reference" }
+}
