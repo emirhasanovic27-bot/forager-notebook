@@ -76,11 +76,18 @@ function showCart(){if(cart)cart.visible=isMerchantDay()&&state==='cabin'&&cabin
 
 // ---------- Gear in hand (first person) ----------
 const hands=new THREE.Group();let handBasket=null,handKnife=null,basketFill=null;
-const BASKET_COL=[0xb08048,0xc89050,0x9a6a3a,0x7a4a2a],HANDLE_COL=[0x2a2a2a,0x6a4a2a,0x8a5a30,0x3a2418];
+const BASKET_COL=[0xb08048,0xc89050,0x9a6a3a,0x7a4a2a],HANDLE_COL=[0x3a3632,0x8a5a32,0xa06a3a,0x4a2c1a];
 const SLEEVE_COL=[0x5a5446,0x3f6a3a,0x2f4f72,0x6a5232];
 // Rigged hands (WebXR generic-hand, MIT), curled once into a grip. Every joint is a sibling bone,
 // so a curl rotates the joints after a knuckle around that knuckle. side: 1 right, -1 left (mirrored).
-const SKIN=new THREE.MeshStandardMaterial({color:0xd8a483,roughness:.62});
+// Skin: mottled colour, fine pore bumps, and a warm sheen at grazing angles that reads like light under the skin.
+const SKIN=(()=>{const r=rng(5150);
+  const map=canvasTex('skin',256,256,(g,w,h)=>{g.fillStyle='#d6a07e';g.fillRect(0,0,w,h);
+    for(let i=0;i<900;i++){const x=r()*w,y=r()*h,rr=2+r()*14;const c=r()<.5?'rgba(196,120,96,.07)':r()<.5?'rgba(240,196,160,.08)':'rgba(150,96,70,.05)';g.fillStyle=c;g.beginPath();g.arc(x,y,rr,0,7);g.fill();}
+    for(let i=0;i<2500;i++){g.fillStyle='rgba(120,70,50,.06)';g.fillRect(r()*w,r()*h,1,1);}},{rep:[2,2]});
+  const nor=normalTex('skinN',256,256,(g,w,h)=>{for(let i=0;i<6000;i++){const v=110+r()*40|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(r()*w,r()*h,1+r()*1.5,1+r()*1.5);}
+    for(let i=0;i<40;i++){g.strokeStyle='rgba(100,100,100,.25)';g.lineWidth=.6;g.beginPath();const y=r()*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+r()*8-4,w*.6,y+r()*8-4,w,y+r()*6-3);g.stroke();}},1.2,[3,3]);
+  return new THREE.MeshPhysicalMaterial({color:0xffffff,map,normalMap:nor,normalScale:new THREE.Vector2(.35,.35),roughness:.5,sheen:.55,sheenColor:new THREE.Color(0xff7a5c),sheenRoughness:.55,clearcoat:.08,clearcoatRoughness:.6});})();
 function gripHand(root,side){
   const B={};root.traverse(o=>{if(o.isBone)B[o.name]=o;if(o.isSkinnedMesh){o.material=SKIN;o.frustumCulled=false;o.castShadow=o.receiveShadow=false;}});
   const d=Math.PI/180,q=new THREE.Quaternion();
@@ -97,10 +104,12 @@ function handRig(side,sleeveCol){
   const src=side>0?ASSET.models.hand_right:ASSET.models.hand_left;if(!src)return null;
   if(side>0){if(!handR)handR=gripHand(src,1);}else if(!handL)handL=gripHand(src,-1);
   const h=side>0?handR:handL,g=new THREE.Group();h.position.set(-.055*side,.038,-.015);g.add(h);
-  const cloth=new THREE.MeshStandardMaterial({color:sleeveCol,roughness:.95});
-  const fore=new THREE.Mesh(new THREE.CylinderGeometry(.03,.036,.16,14),SKIN);fore.position.set(0,.16,0);g.add(fore);
-  const sl=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,.45,16),cloth);sl.position.set(0,.45,0);g.add(sl);
-  const cuff=new THREE.Mesh(new THREE.TorusGeometry(.05,.009,6,18),cloth);cuff.rotation.x=Math.PI/2;cuff.position.y=.225;g.add(cuff);
+  // forearm starts inside the wrist (open ended, so no flat cap shows) and disappears into the sleeve
+  const wx=.039*side-.055*side,wz=-.006;
+  const cloth=new THREE.MeshStandardMaterial({color:sleeveCol,roughness:.95,map:ASSET.tex.ground_mud_diff});
+  const fore=new THREE.Mesh(new THREE.CylinderGeometry(.027,.034,.2,18,1,true),SKIN);fore.position.set(wx,.17,wz);g.add(fore);
+  const sl=new THREE.Mesh(new THREE.CylinderGeometry(.048,.062,.6,20,1,true),cloth);sl.position.set(wx,.5,wz);sl.material.side=THREE.DoubleSide;g.add(sl);
+  const cuff=new THREE.Mesh(new THREE.TorusGeometry(.046,.012,8,20),cloth);cuff.rotation.x=Math.PI/2;cuff.position.set(wx,.2,wz);g.add(cuff);
   return g;
 }
 function buildHands(){
@@ -118,15 +127,20 @@ function buildHands(){
   const sleeve=SLEEVE_COL[gT('raincoat')];
   // left hand grips the top of the handle (the handle runs along x there), arm hanging down toward the camera
   {const a=handRig(-1,sleeve);if(a){a.position.set(0,.075+R*.95,0);a.rotation.set(-1.2,Math.PI/2,Math.PI);handBasket.add(a);}}
-  handBasket.position.set(-.5,-.46,-.85);handBasket.rotation.set(.3,.35,.1);handBasket.scale.setScalar(.9);hands.add(handBasket);
+  handBasket.position.set(-.48,-.48,-.86);handBasket.rotation.set(.38,.35,.1);handBasket.scale.setScalar(.66);hands.add(handBasket);
   // knife in the right hand
   handKnife=new THREE.Group();
-  const blade=new THREE.Mesh(new THREE.BoxGeometry(.012,.022,.13),new THREE.MeshStandardMaterial({color:kt===3?0x8a8e92:0xd0d6da,metalness:.9,roughness:kt===3?.45:.25}));blade.position.z=-.08;handKnife.add(blade);
-  const tip=new THREE.Mesh(new THREE.ConeGeometry(.011,.03,4),blade.material);tip.rotation.x=-Math.PI/2;tip.position.z=-.16;handKnife.add(tip);
-  const hdl=new THREE.Mesh(new THREE.CylinderGeometry(.014,.016,.1,8),new THREE.MeshStandardMaterial({color:HANDLE_COL[kt],roughness:.7}));hdl.rotation.x=Math.PI/2;handKnife.add(hdl);
+  // a short curved forager's blade: straight spine, edge sweeping up to the tip
+  {const L=.11+kt*.006,H=.024,sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(L*.8,0);sh.quadraticCurveTo(L,0,L,H*.15);sh.quadraticCurveTo(L*.75,-H*.9,L*.12,-H);sh.lineTo(0,-H*.85);sh.closePath();
+   const bg=new THREE.ExtrudeGeometry(sh,{depth:.0025,bevelEnabled:true,bevelThickness:.0012,bevelSize:.0012,bevelSegments:2,curveSegments:16});bg.translate(0,H*.5,-.00125);bg.rotateY(Math.PI/2);
+   const blade=new THREE.Mesh(bg,new THREE.MeshStandardMaterial({color:kt===3?0x7a7e84:0xc8ced4,metalness:.95,roughness:kt===3?.38:.22,envMapIntensity:1.2}));blade.position.z=-.055;handKnife.add(blade);}
+  const wood=new THREE.MeshStandardMaterial({color:HANDLE_COL[kt],roughness:.6,map:ASSET.tex.bark_oak_diff});
+  const hdl=new THREE.Mesh(new THREE.CapsuleGeometry(.015,.085,6,12),wood);hdl.rotation.x=Math.PI/2;hdl.scale.set(1,1,1.15);handKnife.add(hdl);
+  const bol=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.008,14),new THREE.MeshStandardMaterial({color:0xb8a070,metalness:.8,roughness:.35}));bol.rotation.x=Math.PI/2;bol.position.z=-.052;handKnife.add(bol);
   {const a=handRig(1,sleeve);if(a){a.rotation.set(0,0,Math.PI);a.position.z=.005;handKnife.add(a);}}
   if(kt>=2){const br=new THREE.Mesh(new THREE.CylinderGeometry(.016,.012,.03,10),new THREE.MeshStandardMaterial({color:0xe8d8b0,roughness:1}));br.rotation.x=Math.PI/2;br.position.z=.065;handKnife.add(br);}
-  handKnife.position.set(.3,-.28,-.52);handKnife.rotation.set(.35,-.5,-.3);hands.add(handKnife);
+  handKnife.position.set(.26,-.25,-.5);handKnife.rotation.set(-.6,1.25,.35);hands.add(handKnife);
+  KNIFE_REST.copy(handKnife.position);BASKET_REST.copy(handBasket.position);
   hands.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;}});
   fillBasket();
 }
@@ -139,8 +153,16 @@ function fillBasket(){if(!basketFill)return;basketFill.clear();if(!day)return;
     cap.scale.y=.6;cap.position.set(Math.cos(a)*d,-.05+Math.min(.06,i/max*.12),Math.sin(a)*d);cap.rotation.set((i%3-1)*.5,0,(i%2-.5)*.6);basketFill.add(cap);});
 }
 let handT=0;
-function updateHands(dt,moving){hands.visible=state==='play';if(!hands.visible)return;handT+=moving?dt*7.5:dt*1.2;
-  const s=moving?.012:.004;handBasket.position.y=-.46+Math.sin(handT)*s;handKnife.position.y=-.28+Math.sin(handT+1.4)*s;}
+// walk sway in a figure eight, slow breathing when still, and the hands trail a little behind fast turns
+const KNIFE_REST=new THREE.Vector3(),BASKET_REST=new THREE.Vector3();let lastYawH=0,lagX=0,lagY=0,lastPitchH=0,walkW=0;
+function updateHands(dt,moving){hands.visible=state==='play';if(!hands.visible)return;
+  walkW+=((moving?1:0)-walkW)*Math.min(1,dt*4);handT+=dt*(1.3+walkW*6.2);
+  const dy=player.yaw-lastYawH,dp=player.pitch-lastPitchH;lastYawH=player.yaw;lastPitchH=player.pitch;
+  lagX+=(Math.max(-.06,Math.min(.06,dy*1.5))-lagX)*Math.min(1,dt*8);lagY+=(Math.max(-.05,Math.min(.05,dp*1.2))-lagY)*Math.min(1,dt*8);
+  const br=Math.sin(handT*.9)*.004*(1-walkW),sx=Math.sin(handT)*.012*walkW,sy=Math.abs(Math.cos(handT))*.014*walkW;
+  handKnife.position.set(KNIFE_REST.x+sx+lagX*.5,KNIFE_REST.y-sy+br-lagY*.4,KNIFE_REST.z);
+  handBasket.position.set(BASKET_REST.x-sx*.8+lagX*.5,BASKET_REST.y-sy*.8+br*.7-lagY*.4,BASKET_REST.z);
+  handBasket.rotation.z=.1+Math.sin(handT)*.04*walkW;handKnife.rotation.z=.35+Math.sin(handT+1)*.03*walkW;}
 
 // ---------- Compass and map ----------
 const mapC=document.getElementById('minimap'),mapG=mapC.getContext('2d');
