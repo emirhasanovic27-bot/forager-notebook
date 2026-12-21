@@ -4,14 +4,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SEASONS=['autumn','spring','summer'];
 const SEASON_LABEL={autumn:'Autumn',spring:'Spring',summer:'Summer'};
 const DAY_START=480,DAY_END=1080,REAL_DAY=360; // game minutes, seconds
-const BASKET_MAX=12, SCALE=3; // mushroom display scale
+const SCALE=3; // mushroom display scale
 const ZONE_LABEL={conifer:'pine and spruce wood',broadleaf:'oak and beech wood',birch:'birch grove',meadow:'open meadow',edge:'meadow edge',mixed:'mixed woodland'};
 
 // ---------- Save ----------
 const SAVE_KEY='forager_v1';
 let S;
 // total = knowledge (never spent); coins = money for the market and, later, gear
-function freshSave(){return{total:0,best:0,streak:0,day:1,known:{},history:[],coins:START_COINS,pantry:[],mkt:{},cooked:{},agedDay:1,earned:0};}
+function freshSave(){return{total:0,best:0,streak:0,day:1,known:{},history:[],coins:START_COINS,pantry:[],mkt:{},cooked:{},agedDay:1,earned:0,gear:{...GEAR_START},knifeUses:0,st:{},spots:[],photos:[],photoSold:0};}
 function load(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY));if(j&&typeof j.total==='number')return Object.assign(freshSave(),j);}catch(e){}return null;}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 S=load()||freshSave();
@@ -47,9 +47,9 @@ const findGroup=new THREE.Group();scene.add(findGroup);
 const sparkMat=new THREE.SpriteMaterial({map:canvasTex('spark',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(.3,'rgba(255,240,180,.5)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}),transparent:true,depthWrite:false});
 
 function startDay(){
-  const spoiled=agePantry();S.earned=0;save();
+  const spoiled=agePantry();S.earned=0;S.photoSold=0;save();
   const season=seasonFor(S.day),weather=rollWeather(S.day);
-  day={season,weather,time:DAY_START,basket:[]};
+  day={season,weather,time:DAY_START,basket:[]};fillBasket();if(cart)cart.visible=false;
   paintGround(season);paintPlants(season);setTreeSeason(season);setEnv(weather==='sunny'?'sunny':'overcast');
   // clear previous finds
   for(const f of finds){findGroup.remove(f.obj);}finds=[];
@@ -77,6 +77,7 @@ function startDay(){
   player.x=0;player.z=5;player.yaw=0;player.pitch=-.15;
   renderer.compileAsync?.(scene,camera).catch(()=>{});
   if(spoiled.length)setTimeout(()=>toast(`${spoiled.length} item${spoiled.length>1?'s':''} in the pantry went bad overnight.`),3400);
+  if(weather==='rain'&&gS('raincoat').rainCut)setTimeout(()=>toast(`It is raining and your ${gS('raincoat').name.toLowerCase()} lets it through: you will head home earlier today.`),3400);
   updateHUD();toast(`Day ${S.day}: ${SEASON_LABEL[season]}, ${weather==='sunny'?'sunny':weather==='rain'?'rain overnight. More mushrooms are up':'thick fog'}.`);
   state='play';
 }
@@ -88,7 +89,7 @@ function updateHUD(){
   if(!day)return;$('dayl').textContent=`Day ${S.day} · ${SEASON_LABEL[day.season]} · ${WLABEL[day.weather]}`;$('zonel').textContent='In the '+ZONE_LABEL[zoneAt(player.x,player.z)];
   $('timel').textContent=fmtTime(day.time);$('clockfill').style.width=((day.time-DAY_START)/(DAY_END-DAY_START)*100)+'%';
   $('score').textContent=S.total;$('coinsl').textContent=S.coins;$('streakl').textContent='Streak '+S.streak+(S.streak>0?` (×${mult().toFixed(1)})`:'');$('bestl').textContent='Best '+S.best;
-  $('basketl').textContent=`Basket ${day.basket.length} / ${BASKET_MAX}`;
+  $('basketl').textContent=`Basket ${day.basket.length} / ${basketMax()}`;$('bPhoto').classList.toggle('hidden',gT('camera')<0);
 }
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200);}
 function mult(){return Math.min(2,1+.1*S.streak);}
@@ -128,13 +129,14 @@ function snapshot(sp,seed){
 }
 const thumbCache={};function thumb(id){return thumbCache[id]||(thumbCache[id]=snapshot(SPI[id],7));}
 
-const TOOLS=[
- {k:'under',label:'Flip it',sub:'underside · 2 min',cost:2},
- {k:'base',label:'Dig up base',sub:'stem & base · 5 min',cost:5},
- {k:'cut',label:'Knife',sub:'cut it open · 5 min',cost:5},
- {k:'smell',label:'Sniff',sub:'smell · 2 min',cost:2},
- {k:'spore',label:'Spore print',sub:'45 min',cost:45},
-];
+// inspection tools; their time cost depends on the gear you own
+function tools(){
+  const lt=gT('loupe'),k=gS('knife'),cut=k.cut+(knifeSharp()?0:2),fast=lt>=2?1:2,sp=lt>=3?10:45;
+  const T=[{k:'under',label:'Flip it',sub:`underside · ${fast} min`,cost:fast},{k:'base',label:'Dig up base',sub:'stem & base · 5 min',cost:5},
+   {k:'cut',label:knifeSharp()?'Knife':'Knife (dull)',sub:`cut it open · ${cut} min`,cost:cut},{k:'smell',label:'Sniff',sub:`smell · ${fast} min`,cost:fast}];
+  if(lt>=0){const c=GEARI.loupe.tiers[lt].lens;T.push({k:'lens',label:'Loupe',sub:`close-up · ${c?c+' min':'instant'}`,cost:c});}
+  T.push({k:'spore',label:'Spore print',sub:`${sp} min`,cost:sp});return T;
+}
 function openInspect(f){
   cur=f;state='inspect';$('insp').classList.remove('hidden');$('cutc').classList.add('hidden');
   sizeView();setView(f.sp,f.seed,{soil:!f.used.base});vRot={y:.4,x:.25,tx:.25};
@@ -147,7 +149,7 @@ function openInspect(f){
   sfx('pick');
 }
 function renderTools(){
-  $('tools').innerHTML=TOOLS.map(t=>`<button data-t="${t.k}" class="${cur.used[t.k]?'used':''}">${t.label}<small>${cur.used[t.k]?'done':t.sub}</small></button>`).join('');
+  $('tools').innerHTML=tools().map(t=>`<button data-t="${t.k}" class="${cur.used[t.k]?'used':''}">${t.label}<small>${cur.used[t.k]?'done':t.sub}</small></button>`).join('');
 }
 function renderClues(){
   const f=cur,sp=f.sp,L=[];
@@ -157,11 +159,12 @@ function renderClues(){
   if(f.used.base)L.push(`<li><b>Stem and base:</b> ${esc(sp.base)}</li>`);
   if(f.used.cut)L.push(`<li><b>Cut open:</b> ${esc(sp.cut)}</li>`);
   if(f.used.smell)L.push(`<li><b>Smell:</b> ${esc(sp.smell)}</li>`);
+  if(f.used.lens)L.push(`<li><b>Close up:</b> ${esc(LENS[sp.id]||'Nothing more to see at this size.')}</li>`);
   if(f.used.spore)L.push(`<li><b>Spore print:</b> <span class="sw" style="background:${sp.spore[1]}"></span>${esc(sp.spore[0])}</li>`);
   $('clues').innerHTML=L.join('');
 }
 function useTool(k){
-  const t=TOOLS.find(t=>t.k===k);if(!t)return;
+  const t=tools().find(t=>t.k===k);if(!t)return;
   if(!cur.used[k]){day.time=Math.min(DAY_END,day.time+t.cost);cur.used[k]=true;sfx('tool');}
   $('cutc').classList.add('hidden');
   if(k==='under'){vRot.tx=-2.5;}
@@ -207,11 +210,12 @@ $('nameSel').addEventListener('change',e=>{if(cur)cur.guess=e.target.value;});
 $('iLeave').addEventListener('click',closeInspect);
 function closeInspect(){$('insp').classList.add('hidden');cur=null;state='play';}
 function sortInto(c){
-  const f=cur;day.basket.push({id:f.sp.id,put:c,guess:$('nameSel').value||'',seed:f.seed,used:Object.keys(f.used)});
+  const f=cur;const pq=pickQuality(f.seed);useKnife();rememberSpot(f);
+  day.basket.push({id:f.sp.id,put:c,guess:$('nameSel').value||'',seed:f.seed,used:Object.keys(f.used),q:pq.q});
   findGroup.remove(f.obj);findGroup.remove(f.spk);finds=finds.filter(x=>x!==f);
-  closeInspect();sfx('basket');updateHUD();
-  toast(`Put in the ${CAT[c].label} basket. ${BASKET_MAX-day.basket.length} spaces left.`);
-  if(day.basket.length>=BASKET_MAX){toast('Your basket is full. Vesna is waiting at the cabin.');setTimeout(goHome,1400);}
+  closeInspect();sfx('basket');fillBasket();updateHUD();
+  toast(`Put in the ${CAT[c].label} basket. ${basketMax()-day.basket.length} spaces left.${pq.hurt?' The cut was clumsy: this one is damaged.':''}`);
+  if(day.basket.length>=basketMax()){toast('Your basket is full. Vesna is waiting at the cabin.');setTimeout(goHome,1400);}
 }
 
 // ---------- Review & scoring ----------
@@ -243,7 +247,9 @@ function showReview(){
     const sp=SPI[it.id],r=scoreItem(it);
     if(r.kind==='wipe'){wiped=true;bills+=HOSPITAL_BILL;}else{S.total=Math.max(0,S.total+r.pts);}
     if(r.kind==='sick')bills+=DOCTOR_BILL;
-    if(it.put==='edible'&&sp.cat==='edible')keep.push(sp.id);
+    if(it.put==='edible'&&sp.cat==='edible')keep.push(it);
+    if(r.kind==='right'&&it.guess===sp.id)S.st.named=(S.st.named||0)+1;
+    if(r.kind==='right'&&sp.rar==='rare')S.st.rare=(S.st.rare||0)+1;
     if(r.streak==='inc')S.streak++;else if(r.streak==='reset')S.streak=0;
     S.known[sp.id]=true;
     const m=MENTOR[r.kind];const say=m[(it.seed>>>0)%m.length];
@@ -253,14 +259,20 @@ function showReview(){
   }
   // a deadly mushroom in the edible basket spoils everything it touched: the whole catch goes, and so does the day's knowledge
   if(wiped){S.total=Math.min(S.total,before);keep.length=0;}
+  // without a divided basket, a deadly mushroom in the "Not sure" side touches the whole catch
+  const touched=!wiped&&!gS('basket').sep&&items.some(it=>it.put==='unsure'&&SPI[it.id].cat==='deadly')&&keep.length>0;
+  if(touched)keep.length=0;
+  const clean=items.length>=basketMax()&&!items.some(it=>{const k=scoreItem(it).kind;return k!=='right'&&k!=='unsure';});S.st.cleanFull=clean?(S.st.cleanFull||0)+1:0;
+  if(day.weather==='rain')S.st.rainDays=(S.st.rainDays||0)+1;
   const paid=Math.min(S.coins,bills);S.coins-=paid;
-  for(const k of keep)S.pantry.push({k,age:0,q:1});
+  for(const it of keep)S.pantry.push({k:it.id,age:0,q:it.q||1,sb:gS('basket').sb||0});
   S.best=Math.max(S.best,S.total);
   S.history.push({day:S.day,pts:S.total-before});
   S.day++;S.agedDay=Math.max(S.agedDay,S.day-1);save();
   const nextSeason=seasonFor(S.day);
   if(wiped)html+=`<div class="mentor bad"><div class="av">V</div><div><b>Vesna:</b> A deadly mushroom went into your edible basket. I am throwing the whole basket away: fragments and spores rub off on everything next to them. You learn nothing from a day like this except caution. <b>Hospital bill: ${paid} coins.</b> In real life this mistake can kill.</div></div>`;
-  else if(bills)html+=`<div class="mentor bad"><div class="av">V</div><div><b>Vesna:</b> Eating that would have made you ill. <b>Doctor: ${paid} coins.</b></div></div>`;
+  else if(touched)html+=`<div class="mentor bad"><div class="av">V</div><div><b>Vesna:</b> There was a deadly mushroom loose in your basket, right next to the good ones. I am throwing the catch away. A basket with a separate side for unsure finds would have saved it.</div></div>`;
+  if(!wiped&&bills)html+=`<div class="mentor bad"><div class="av">V</div><div><b>Vesna:</b> Eating that would have made you ill. <b>Doctor: ${paid} coins.</b></div></div>`;
   html+=`<div class="mentor"><div class="av">V</div><div><b>Knowledge today:</b> ${S.total-before>=0?'+':''}${S.total-before}. <b>Total:</b> ${S.total}. <b>Coins:</b> ${S.coins}. <b>Journal:</b> ${Object.keys(S.known).length} of ${SP.length} species.<br>${keep.length?`<b>${keep.length} mushroom${keep.length>1?'s':''}</b> go home to the pantry.`:'Nothing for the pantry today.'}${items.some(it=>it.put==='unsure'&&SPI[it.id].cat==='edible')?' The edible ones you were not sure about stay here: if you are not sure, it does not go in the pan.':''}${nextSeason!==day.season?` <br>Tomorrow the season turns to <b>${SEASON_LABEL[nextSeason]}</b>. Different mushrooms will be up.`:''}</div></div>`;
   html+=`<div class="disc">Remember: this game is for learning only. Never eat a wild mushroom without having it checked in person by an expert.</div>`;
   html+=`<div class="row"><button class="prim" id="bNext">Back to the cabin</button><button class="sec" id="bRJ">Open journal</button></div>`;
@@ -325,6 +337,8 @@ function sfx(k){if(!actx)return;const t=actx.currentTime;
   if(k==='tool')tone(700,t,.08,'square',.05,500);
   if(k==='basket'){tone(520,t,.12,'triangle',.18);tone(780,t+.09,.16,'triangle',.15);}
   if(k==='review'){[523,659,784].forEach((f,i)=>tone(f,t+i*.12,.4,'sine',.12));}
+  if(k==='buy'){[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.08,.25,'triangle',.12));}
+  if(k==='shutter'){tone(2400,t,.03,'square',.06,1200);tone(900,t+.05,.05,'square',.05,500);}
   if(k==='coin'){tone(1320,t,.09,'triangle',.12);tone(1760,t+.07,.18,'triangle',.1);}
   if(k==='cook'){for(let i=0;i<7;i++)tone(180+Math.random()*90,t+i*.035,.06,'sawtooth',.03,90);[392,523,659].forEach((f,i)=>tone(f,t+.3+i*.09,.3,'sine',.1));}
 }
@@ -340,11 +354,11 @@ function tick(){
     let mx=0,mz=0;if(keys.KeyW||keys.ArrowUp)mz+=1;if(keys.KeyS||keys.ArrowDown)mz-=1;if(keys.KeyA)mx-=1;if(keys.KeyD)mx+=1;
     if(keys.ArrowLeft)player.yaw+=dt*1.8;if(keys.ArrowRight)player.yaw-=dt*1.8;
     mx+=joy.x;mz-=joy.y;const ml=Math.hypot(mx,mz);if(ml>1){mx/=ml;mz/=ml;}
-    const sp=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95)?6:3.2;
+    const bt=gS('boots'),sp=((keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.95)?6:3.2)*bt.speed*(day.weather==='rain'?bt.rainSlow:1);
     const sx=-Math.sin(player.yaw),sz=-Math.cos(player.yaw);
-    player.x+=(sx*mz-sz*mx)*sp*dt;player.z+=(sz*mz+sx*mx)*sp*dt;
-    collide(player);
-    day.time+=dt*(DAY_END-DAY_START)/REAL_DAY*REAL_DAY_SCALE;
+    const ox=player.x,oz=player.z;player.x+=(sx*mz-sz*mx)*sp*dt;player.z+=(sz*mz+sx*mx)*sp*dt;
+    collide(player);S.st.walked=(S.st.walked||0)+Math.hypot(player.x-ox,player.z-oz);
+    day.time+=dt*(DAY_END-DAY_START)/REAL_DAY*REAL_DAY_SCALE/(day.weather==='rain'?1-gS('raincoat').rainCut:1);
     if(day.time>=DAY_END){day.time=DAY_END;toast('The sun is setting. Back to the cabin.');goHome();}
     // nearest find
     nearest=null;let best=2.8;camera.getWorldDirection(fwd);
@@ -361,6 +375,7 @@ function tick(){
   // a little head bob while walking
   const moving=state==='play'&&(Math.abs(joy.x)+Math.abs(joy.y)>.1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.ArrowUp||keys.ArrowDown);
   bobT+=moving?dt*((keys.ShiftLeft||keys.ShiftRight)?11:7.5):0;const bob=moving?Math.sin(bobT)*.035:0;
+  updateHands(dt,moving);if((++cmpT)%3===0)drawCompass();
   camera.position.set(player.x,gy+1.62+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
   const T=performance.now()/1000;WIND.uTime.value=T;
   const inCab=state==='cabin'||(state==='journal'&&cabinOpen());
@@ -376,14 +391,14 @@ function tick(){
   dynRes(dt);
   if(state==='inspect'&&vModel){if(vSoil)vSoil.visible=vRot.x>-.9;if(!vDrag)vRot.y+=dt*.4;vRot.x+=(vRot.tx-vRot.x)*Math.min(1,dt*6);vPivot.rotation.set(vRot.x,vRot.y,0,'XYZ');sizeView();vr.render(vScene,vCam);}
 }
-let bobT=0,REAL_DAY_SCALE=1;const CABIN_DOOR={x:0,z:8.9};
+let bobT=0,cmpT=0,REAL_DAY_SCALE=1;const CABIN_DOOR={x:0,z:8.9};
 function cabinOpen(){return !$('cabin').classList.contains('hidden');}
 let hudT=0;function updateHUDLight(){hudT++;if(hudT%10===0)updateHUD();}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applySize();});
 paintGround('autumn');paintPlants('autumn');setTreeSeason('autumn');setEnv('sunny');
 updateFields(player.x,player.z,player.yaw,true);
 renderer.setAnimationLoop(tick);
-window.__game={enterCabin,cook,sell,get cabinTab(){return cabinTab},setTab(t){cabinTab=t;renderCabin();},renderer,scene,camera,setQuality,get Q(){return QK},thumb,SP,get state(){return state},get day(){return day},get finds(){return finds},S:()=>S,player,openInspect,useTool,sortInto,goHome};
+window.__game={get nearest(){return nearest},takePhoto,buyGear,enterCabin,cook,sell,get cabinTab(){return cabinTab},setTab(t){cabinTab=t;renderCabin();},renderer,scene,camera,setQuality,get Q(){return QK},thumb,SP,get state(){return state},get day(){return day},get finds(){return finds},S:()=>S,player,openInspect,useTool,sortInto,goHome};
 // ---------- Settings and credits ----------
 $('quality').value=QK;$('quality').onchange=e=>setQuality(e.target.value);
 $('bCred').onclick=async()=>{$('credits').classList.remove('hidden');

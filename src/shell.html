@@ -145,6 +145,29 @@ button:disabled{opacity:.45;cursor:default}
 #fade.on{opacity:1}
 #hud .coins{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:20px;font-family:'Young Serif',serif;font-weight:400}
 #hud .klab{font-size:12px;font-weight:700;opacity:.85}
+/* Gear */
+.glist{display:grid;gap:10px}
+.gcard{background:#fff;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:flex-start}
+.gico{width:52px;height:52px;flex:none;background:#efe8d4;border-radius:12px;padding:6px}
+.gtop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pips{display:flex;gap:4px}.pips i{width:16px;height:6px;border-radius:3px;background:#e2dccb}.pips i.on{background:#5f8a35}.pips i.pr.on{background:#d9a23a}
+.gnext{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:8px;background:#f6f1e3;border-radius:10px;padding:8px 10px}
+.gnext>div{display:grid;gap:1px}.gnext .tn{text-transform:uppercase;letter-spacing:.06em;font-weight:800;color:#8a6a2a}
+.gnext .lock{color:#a0392b;font-weight:700}.gnext.done{background:#eef3e4}
+.gnext button{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.gnext .ic.coin{width:14px;height:14px;border-radius:50%;display:inline-block}
+.sharp{display:grid;gap:4px;margin-top:6px;justify-items:start}.sharp .fbar{width:100%}
+.feat.merch{background:linear-gradient(90deg,#f6d9a8,#f0c070);border:2px solid #c89030}
+.msub{font-size:20px;margin:16px 0 6px}
+.stars{color:#b07a12!important;font-weight:700}
+#cstrip{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:260px;height:26px;background:rgba(10,20,12,.5);border-radius:999px;overflow:hidden;font-size:12px;font-weight:700}
+#cstrip span{position:absolute;top:5px;transform:translateX(-50%);opacity:.75}#cstrip span.big{font-size:14px;top:3px;opacity:1;color:#ffd88a}
+#cstrip i{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#f2a33a}
+#minimap{position:absolute;right:12px;top:142px;width:150px;height:150px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.4))}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:fl .5s ease-out}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+@media(max-width:720px){#minimap{width:110px;height:110px;top:142px}#cstrip{width:200px;top:4px}.gcard{flex-wrap:wrap}}
 @media(max-width:720px){#cabin .cpanel{top:auto;height:66vh;right:8px;left:8px;bottom:8px;width:auto}.cstats{position:static;margin-top:6px}#cabin h2{font-size:22px}.rcard{flex-wrap:wrap}.rcard .ricon{width:64px;height:64px}.ract{grid-auto-flow:column;align-items:center;width:100%;justify-content:space-between}}
 @media(max-width:720px){#insp .panel{grid-template-columns:1fr}#vwrap,#view{min-height:240px;height:240px}.ph h2{font-size:20px}.jd dl{grid-template-columns:1fr}.ri{grid-template-columns:48px minmax(0,1fr)}.ri .pts{grid-column:2}.ri img{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -157,9 +180,10 @@ button:disabled{opacity:.45;cursor:default}
   <div class="tl"><div id="dayl">Day 1 · Autumn · Sunny</div><div id="zonel" style="font-weight:400;font-size:14px"></div><div id="timel">08:00</div><div id="clockbar"><div id="clockfill"></div></div></div>
   <div class="tr"><div class="klab">Knowledge</div><div id="score">0</div><div class="coins"><span class="ic coin" style="width:16px;height:16px;border-radius:50%;display:inline-block;background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a52a 60%,#a8701a)"></span><span id="coinsl">0</span></div><div id="streakl">Streak 0</div><div id="bestl" style="font-weight:400;font-size:13px">Best 0</div></div>
   <div id="cross"></div>
+  <div id="cstrip" class="hidden"></div><canvas id="minimap" class="hidden" width="300" height="300"></canvas><div id="flash"></div>
   <div id="toast"></div>
   <button id="prompt" class="hidden">Inspect</button>
-  <div id="btns"><button id="bJournal">Journal</button><button id="bHome">Head home</button><button id="bSound">Sound on</button></div>
+  <div id="btns"><button id="bPhoto" class="hidden">Photo</button><button id="bJournal">Journal</button><button id="bHome">Head home</button><button id="bSound">Sound on</button></div>
   <div id="joy" class="hidden"><div id="knob"></div></div>
   <div class="bc" id="basketl">Basket 0 / 12</div>
 </div>
@@ -175,7 +199,8 @@ button:disabled{opacity:.45;cursor:default}
         <p style="margin:0 0 6px"><b>Goal:</b> fill your basket before sunset. Inspect each find with your tools, then sort it into Edible, Inedible, Poisonous, Deadly or Not sure. Vesna, an old forager, reviews your basket at the end of the day.</p>
         <p style="margin:0 0 6px"><b>Knowledge:</b> common 10, uncommon 25, rare 50. Correct sorts in a row build a streak bonus. Naming the species adds 50%. Calling a poisonous mushroom edible costs knowledge and a doctor's bill. Calling a deadly one edible throws away the whole day: the catch, the day's knowledge, and a hospital bill. “Not sure” is always safe, but unsure mushrooms never go in the pan.</p>
         <p style="margin:0 0 6px"><b>The cabin:</b> every day starts and ends at your cabin. Edible finds go to the pantry. Cook real European dishes in the kitchen, preserve porcini and morels so they never spoil, and sell at the market for coins. Fresh mushrooms lose value each day.</p>
-        <p style="margin:0"><b>PC:</b> WASD to walk, drag the mouse to look, Shift to run, E to inspect, J for the journal, H to head home. <b>Phone:</b> joystick on the left, drag on the right to look.</p>
+        <p style="margin:0 0 6px"><b>Gear:</b> spend coins in the cabin's Gear tab on better knives, baskets, loupes, brushes, compasses, boots, raincoats and cameras, in four tiers. The travelling merchant brings premium gear every 7 days.</p>
+        <p style="margin:0"><b>PC:</b> WASD to walk, drag the mouse to look, Shift to run, E to inspect, P for a photo, J for the journal, H to head home. <b>Phone:</b> joystick on the left, drag on the right to look.</p>
       </div>
       <div class="disc"><b>For learning only.</b> Never eat a wild mushroom based on this game, a photo or an app. Mushrooms vary with age, weather and place. Have every find checked in person by an experienced expert.</div>
     </div>
