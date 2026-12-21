@@ -148,7 +148,10 @@ function patchEnd(rowsIn, rowsRef, rb, Pb, full) {
 const bodyTex = finishTexture(col, Tw, Th, region, S.surfaces, S.grade);
 
 // ---------- 6. underside texture (planar, procedural): gills or pores in the colour sampled from the image ----------
-U.colour = sampleBox(ref, U.sample); U.colourHex = '#' + U.colour.map(c => Math.round(Math.pow(toLin(c) * (S.grade?.gain ?? 1), 1 / 2.2) * 255).toString(16).padStart(2, '0')).join('');
+// under.colour (an sRGB hex albedo) overrides the colour sampled from under.sample, e.g. when the photo's underside is in shadow
+const gainU = S.grade?.gain ?? 1;
+if (typeof U.colour === 'string') { U.colourHex = U.colour; U.colour = hex(U.colourHex).map(l => 255 * Math.pow(Math.min(1, l / gainU), 1 / 2.2)); }
+else { U.colour = sampleBox(ref, U.sample); U.colourHex = '#' + U.colour.map(c => toSrgb8(toLin(c) * gainU).toString(16).padStart(2, '0')).join(''); }
 const Tu = S.tex.under, hgt = new Float32Array(Tu * Tu), tone = new Float32Array(Tu * Tu), ur = rng(LB.seed + 31);
 const hash = (x, y) => { let h = Math.imul(x * 374761393 + y * 668265263 + LB.seed, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const ns = Tu / 1024, noise = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = smooth(x - xi), fy = smooth(y - yi); return lerp(lerp(hash(xi, yi), hash(xi + 1, yi), fx), lerp(hash(xi, yi + 1), hash(xi + 1, yi + 1), fx), fy); };
@@ -217,7 +220,7 @@ for (let y = 0; y < H; y++) if (ref.left[y] >= 0) { dot(ref.left[y], y, [0, 255,
 const keyRows = [[R.capTop, [255, 0, 0]], [rim, [255, 0, 0]], [margin, [255, 90, 90]], [R.stemTop, [255, 160, 0]], [R.base, [0, 0, 255]], [R.soilBottom, [0, 0, 255]], ...(S.ring ? S.ring.rows.map(r => [r, [0, 200, 0]]) : [])];
 for (const [row, c] of keyRows) for (let x = 0; x < W; x += 4) dot(x, row, c);
 for (const [pts, c] of [[stem, [255, 0, 255]], [env, [255, 255, 0]], [flesh, [255, 128, 0]], [top, [255, 0, 255]]]) for (const p of pts) { const yy = R.base - p.y; dot(cBase + p.ox + p.r, yy, c); dot(cBase + p.ox - p.r, yy, c); }
-for (let x = U.sample[0]; x <= U.sample[2]; x++) { dot(x, U.sample[1], [0, 255, 0]); dot(x, U.sample[3], [0, 255, 0]); }
+if (U.sample) for (let x = U.sample[0]; x <= U.sample[2]; x++) { dot(x, U.sample[1], [0, 255, 0]); dot(x, U.sample[3], [0, 255, 0]); }
 await sharp(ov, raw(W, H)).png().toFile(path.join(DBG, 'overlay.png'));
 fs.writeFileSync(path.join(DBG, 'provenance.json'), JSON.stringify({ id: S.id, file, source: S.source, method: 'pipeline/refmodel-cap.mjs', spec: path.relative(ROOT, specPath) }, null, 1));
 updateCredits(ROOT, S, file, `3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (${tris.join(' / ')} triangles, WebP textures; ${U.kind} underside drawn procedurally)`);
