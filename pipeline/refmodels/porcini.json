@@ -1,0 +1,30 @@
+{
+  "id": "porcini",
+  "image": "../ref/porcini.png",
+  "source": {
+    "kind": "supplied",
+    "tool": "Reference cut-out supplied by Emir (origin to be confirmed)",
+    "by": "emirhasanovic27-bot",
+    "date": "2026-12-21",
+    "note": "Side view cut-out with alpha. The pore surface is only a thin strip in the image, so the pores are drawn procedurally in its colour."
+  },
+  "rows": { "capTop": 71, "margin": 384, "stemTop": 442, "base": 1040, "soilBottom": 1086 },
+  "size": { "capRadiusM": 0.07 },
+  "cap": { "thickCentre": 0.35, "thickRim": 0.05 },
+  "under": { "kind": "pores", "sample": [130, 390, 250, 402], "cellPx": 4, "poreFrac": 0.34, "pitDark": 0.45, "pitTint": "#d6c98a", "normal": 1.2 },
+  "apex": { "blend": 0.75, "patch": [300, 140, 560, 260] },
+  "foot": { "patch": [250, 900, 600, 1000] },
+  "lobes": { "seed": 41, "vertical": 0.02, "radial": 0.015, "counts": [2, 3, 5, 8] },
+  "stemWobble": 0.02,
+  "surfaces": {
+    "stem": { "normal": 1.4, "delight": 0.55, "flatten": 0.1 },
+    "under": { "normal": 0.8, "delight": 0.6, "flatten": 0.0 },
+    "top": { "spread": 0.7, "normal": 0.7, "delight": 0.5, "flatten": 0.2 }
+  },
+  "material": { "roughness": 0.55, "underRoughness": 0.8 },
+  "base": { "soil": 1.0, "height": 0.9, "roots": 0, "soilColour": "#33241a", "rootColour": "#4a3626" },
+  "grade": { "gain": 0.8, "sat": 1.05 },
+  "tex": { "body": [1024, 1536], "under": 512 },
+  "lods": [ { "seg": 96, "rows": 130 }, { "seg": 32, "rows": 40 } ],
+  "credit": { "name": "Porcini (Boletus edulis) model", "licence": "Project asset, built from a supplied reference image" }
+}

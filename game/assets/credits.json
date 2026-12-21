@@ -277,5 +277,15 @@
   ],
   "file": "assets/models/sp_chanterelle.glb",
   "edits": "3D model and textures built from the reference image by pipeline/refmodel.mjs (21068 / 3204 triangles, 1024px WebP)"
+ },
+ {
+  "name": "Porcini (Boletus edulis) model",
+  "source": "Reference cut-out supplied by Emir (origin to be confirmed)",
+  "licence": "Project asset, built from a supplied reference image",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_porcini.glb",
+  "edits": "3D model and textures built from the reference image by pipeline/refmodel-cap.mjs (26052 / 3140 triangles, WebP textures; pores underside drawn procedurally)"
  }
 ]
