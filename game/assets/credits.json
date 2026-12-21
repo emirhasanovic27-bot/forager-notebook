@@ -277,5 +277,15 @@
   ],
   "file": "assets/models/sp_chanterelle.glb",
   "edits": "3D model and textures built from the reference image by pipeline/refmodel.mjs (21068 / 3204 triangles, 1024px WebP)"
+ },
+ {
+  "name": "Parasol (Macrolepiota procera) model",
+  "source": "Shape and colours measured from reference photos; procedural textures",
+  "licence": "Project asset (procedural; shape measured from reference photos)",
+  "authors": [
+   "emirhasanovic27-bot"
+  ],
+  "file": "assets/models/sp_parasol.glb",
+  "edits": "Built by pipeline/gillmodel.mjs (37148 / 3064 triangles, procedural WebP textures)"
  }
 ]

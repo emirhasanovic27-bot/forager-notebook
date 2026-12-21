@@ -57,3 +57,17 @@ In the game, `buildMushroom()` uses the model when `ASSET.species[id]` exists (w
 - The far side of the mushroom is a repeat of the visible side. Fine for natural shapes; not for one-off marks.
 - AI-generated reference images can get species details wrong. Check each one against a field guide before using it (ridge forking, gill spacing, ring, volva, colours).
 - Image-to-3D services (Tripo, Meshy, Hunyuan3D) are an alternative route: they need an account, guess the hidden side, and produce heavy meshes that would need cleaning (simplify, re-bake, LODs) before use.
+
+
+## Gilled species without a usable photo: `pipeline/gillmodel.mjs`
+First species: the parasol (`game/assets/models/sp_parasol.glb`). Use it when the reference photos have a busy background (grass, leaves) or an unknown licence.
+The photos are only looked at: proportions and colours are measured by hand and written into `pipeline/refmodels/<id>.json` (`source.measured`, `size`, `cap`, `gills`, `ring`, `palette`). **No photo pixels go into the model and the photos are not committed.**
+
+What it builds, all procedural:
+- cap top with planar UVs: pale woolly felt with radial fibres, a brown centre that breaks into torn scales (large and crowded inside, small and sparse at the margin), dark umbo, ragged margin;
+- cap underside textured with radial gill lines, plus real two-sided gill blades in `lod0` (full gills free of the stem, 1 to 2 shorter ones between);
+- stem with a bulbous base, a slight lean and a snakeskin pattern (broken zig-zag bands of scales, smoother above the ring);
+- a thick, slightly tilted double ring that sits loose on the stem; a small soil clump.
+
+Run `cd pipeline && node gillmodel.mjs refmodels/<id>.json`, then add the id to `SPECIES_MODELS`. Debug textures go to `pipeline/raw/refmodels/<id>/`. About 760 KB; `lod0` about 37k triangles, `lod1` about 3k.
+To make another gilled species (fly agaric, dapperling, field mushroom), copy `parasol.json` and change sizes, palette and pattern settings; a new surface pattern needs a new branch in `texCapTop()` or `texStem()`.
