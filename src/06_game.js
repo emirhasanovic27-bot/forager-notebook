@@ -141,9 +141,7 @@ function openInspect(f){
   cur=f;state='inspect';$('insp').classList.remove('hidden');$('cutc').classList.add('hidden');
   sizeView();setView(f.sp,f.seed,{soil:!f.used.base});vRot={y:.4,x:.25,tx:.25};
   $('iname').textContent='Unknown mushroom';
-  const sel=$('nameSel');const known=SP.filter(s=>S.known[s.id]).sort((a,b)=>a.name.localeCompare(b.name));
-  sel.innerHTML='<option value="">I don\'t know yet</option>'+known.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
-  sel.value=f.guess||'';
+  $('nameSel').value=f.guess?SPI[f.guess].name:'';nameHint();
   renderClues();renderTools();
   $('baskets').innerHTML=['edible','inedible','poisonous','deadly','unsure'].map(c=>`<button data-c="${c}" style="background:${CAT[c].col}">${CAT[c].label}</button>`).join('');
   sfx('pick');
@@ -206,12 +204,21 @@ function drawCut(k){
 }
 $('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(b)useTool(b.dataset.t);});
 $('baskets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sortInto(b.dataset.c);});
-$('nameSel').addEventListener('change',e=>{if(cur)cur.guess=e.target.value;});
+// Name it: type any name (common or Latin) and pick from the suggestions
+const normName=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+const NAME_INDEX=[];for(const s of SP){const par=s.name.match(/\(([^)]+)\)/),names=[s.name,s.latin,s.name.replace(/\s*\(.*\)/,''),...(par?[par[1]]:[])];for(const n of names)NAME_INDEX.push([normName(n),s.id]);}
+function nameToId(t){const n=normName(t);if(!n)return'';const hit=NAME_INDEX.find(([k])=>k===n);return hit?hit[1]:null;}
+$('spList').innerHTML=[...SP].sort((a,b)=>a.name.localeCompare(b.name)).map(s=>`<option value="${esc(s.name)}">${esc(s.latin)}</option>`).join('');
+function nameHint(){const v=$('nameSel').value,id=nameToId(v),h=$('nameHint');
+  if(cur)cur.guess=id||'';
+  h.className='nhint '+(id?'ok':v.trim()?'bad':'');
+  h.textContent=id?`Your guess: ${SPI[id].name} (${SPI[id].latin})`:v.trim()?'Not a name the game knows. Pick one from the list, or leave it empty.':'Leave it empty if you do not know.';}
+$('nameSel').addEventListener('input',nameHint);
 $('iLeave').addEventListener('click',closeInspect);
 function closeInspect(){$('insp').classList.add('hidden');cur=null;state='play';}
 function sortInto(c){
   const f=cur;const pq=pickQuality(f.seed);useKnife();rememberSpot(f);
-  day.basket.push({id:f.sp.id,put:c,guess:$('nameSel').value||'',seed:f.seed,used:Object.keys(f.used),q:pq.q});
+  day.basket.push({id:f.sp.id,put:c,guess:nameToId($('nameSel').value)||'',seed:f.seed,used:Object.keys(f.used),q:pq.q});
   findGroup.remove(f.obj);findGroup.remove(f.spk);finds=finds.filter(x=>x!==f);
   closeInspect();sfx('basket');fillBasket();updateHUD();
   toast(`Put in the ${CAT[c].label} basket. ${basketMax()-day.basket.length} spaces left.${pq.hurt?' The cut was clumsy: this one is damaged.':''}`);
