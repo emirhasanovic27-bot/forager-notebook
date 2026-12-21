@@ -52,6 +52,16 @@ Check the result: serve the repo root on 127.0.0.1:8765 and run
 
 In the game, `buildMushroom()` uses the model when `ASSET.species[id]` exists (with a random turn, size and slight squash per find) and falls back to the procedural builder otherwise.
 
+### Cap-and-stem species: `refmodel-cap.mjs`
+For a domed, conical or flat cap with gills or pores underneath (porcini first; parasol, fly agaric, russulas, boletes...).
+Run `cd pipeline && node refmodel-cap.mjs refmodels/<id>.json`. Shared helpers live in `pipeline/reflib.mjs`.
+- **Image**: a side view, camera about level, ideally a cut-out PNG with an alpha channel (the mask then comes from alpha; otherwise from colour as above).
+- **Profile** in three parts, all read straight from the silhouette: stem (from `rows.base` up to `rows.stemTop`, a ring is just part of it), underside (from the stem top out to `rows.margin`) and cap top (from `rows.margin` over the widest row to `rows.capTop`). `rows.margin` is the lowest row of the cap's side that the photo shows; below it the surface turns under.
+- **Underside** (`under`): its colour is the median of the `under.sample` box in the image. `kind: "pores"` draws jittered pits (`cellPx`, `poreFrac`, `pitDark`, `pitTint`); `kind: "gills"` draws radial gills (`count`) and, in lod0, adds real gill blades between the flesh and the silhouette's lower edge (`depth`, `freeGap` for free gills). It uses its own planar texture (`tex.under`).
+- **Apex and foot** (`apex.patch`, `foot.patch`): where the four strip copies meet, a flat patch of the photo (a box `[x0,y0,x1,y1]` on a camera-facing part) is laid on and colour-matched, so no star shows. `apex.blend` is the radius it covers, as a fraction of the cap radius.
+- **Surfaces** take `spread` (below 1 keeps the projection away from the silhouette's grazing edges; 0.7 suits a domed cap) besides `normal`, `delight`, `flatten`.
+- Debug images in `pipeline/raw/refmodels/<id>/`: `overlay.png` (outline, key rows, profile, sample box), `albedo.png`, `normal.png`, `under_albedo.png`, `under_normal.png`.
+
 ### Limits and next steps
 - The profile builder assumes a funnel or cup cap whose underside shows in a side view from above (chanterelle, horn of plenty, trumpet). Species with gills or pores under a domed cap (porcini, fly agaric, parasol) need a second view from below for the underside. Planned: a `views` list in the spec, one profile/texture source per surface.
 - The far side of the mushroom is a repeat of the visible side. Fine for natural shapes; not for one-off marks.
