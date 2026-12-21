@@ -8,7 +8,7 @@ if [ "$1" = "test" ]; then TH="/vendor/package"; else TH="https://cdn.jsdelivr.n
 {
   cat src/00_head.js
   echo '{'
-  cat src/01_assets.js src/01b_util.js src/02_render.js src/03_trees.js src/04_world.js src/05_mushrooms.js src/species.js src/055_init.js src/06_game.js
+  cat src/01_assets.js src/01b_util.js src/02_render.js src/03_trees.js src/04_world.js src/05_mushrooms.js src/species.js src/recipes.js src/055_init.js src/06_game.js src/07_cabin.js
   echo '}'
 } > $OUT/js/forager.js
 {

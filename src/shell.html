@@ -91,6 +91,61 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px
 #loadfill{height:100%;width:0;background:var(--acc);transition:width .2s}
 #credits .panel{max-width:760px}
 #credits ul{margin:0;padding:14px 18px 18px 34px;display:grid;gap:4px;font-size:14px}
+/* Cabin */
+#cabin{position:fixed;inset:0;z-index:9;pointer-events:none}
+#cabin .cpanel{pointer-events:auto;position:absolute;right:16px;top:16px;bottom:16px;width:min(560px,calc(100vw - 32px));display:flex;flex-direction:column;background:var(--paper);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;user-select:text}
+#cabin .chead{background:linear-gradient(160deg,#3a2a1c,#5a3e28);color:var(--paper);padding:14px 18px 0;position:relative}
+#cabin .chead:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 22px);pointer-events:none}
+#cabin h2{font-size:26px}
+#cabSub{opacity:.8;font-size:14px}
+.cstats{position:absolute;right:16px;top:14px;display:flex;gap:8px;z-index:1}
+.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-weight:800;display:flex;align-items:center;gap:6px;font-size:15px}
+.chip .ic{width:18px;height:18px;border-radius:50%;display:inline-block}
+.ic.coin{background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a52a 60%,#a8701a)}
+.ic.know{background:radial-gradient(circle at 35% 35%,#d8f0c0,#6aa040 60%,#3a6a24)}
+#cabTabs{display:flex;gap:4px;margin-top:12px;position:relative;z-index:1}
+#cabTabs button{background:transparent;color:rgba(246,242,230,.75);border-radius:12px 12px 0 0;padding:8px 16px}
+#cabTabs button.on{background:var(--paper);color:var(--forest)}
+.pill{display:inline-block;margin-left:6px;background:var(--acc);color:#2a1a05;border-radius:999px;padding:0 7px;font-size:12px}
+#cabBody{flex:1;overflow:auto;padding:14px 16px;touch-action:pan-y}
+.cfoot{padding:12px 16px;border-top:1px solid #e2dccb;display:grid;gap:10px;background:#efe9d8}
+.cfoot .row{justify-content:space-between}
+#cabVesna{font-size:14px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ccard,.rcard,.mrow{background:#fff;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.ccard img,.mrow img{width:64px;height:64px;border-radius:10px;background:#e6ecdc;flex:none;object-fit:contain}
+.cc{display:grid;gap:2px;flex:1}
+.cc small{color:#5a5a4a;font-size:12.5px;line-height:1.3}
+.fbar{height:6px;border-radius:4px;background:#e5dfcc;overflow:hidden;margin:3px 0}
+.fbar i{display:block;height:100%}
+.fr{font-size:12px;font-weight:800}.fr.ok{color:#4a7a2a}.fr.mid{color:#b07a1a}.fr.bad{color:#c0392b}
+.khead{font-size:14px;margin:0 0 10px;color:#3a3a2a}
+.rlist,.mlist{display:grid;gap:8px}
+.rcard .ricon{width:84px;height:84px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 45%,#fbf6e8,#e8dfc6)}
+.rcard.can{outline:2px solid #e8b860}
+.rcard.locked{opacity:.65}
+.lockic{display:grid;place-items:center;font-family:'Young Serif',serif;font-size:34px;color:#a09a80}
+.ings{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.ing{display:inline-flex;align-items:center;gap:4px;background:#f1ece0;border-radius:999px;padding:2px 8px 2px 3px;font-size:12px}
+.ing img{width:20px;height:20px;border-radius:50%;background:#e0e6d4}
+.ing em{font-style:normal;font-weight:800;color:#b0392b}.ing.ok em{color:#3f8f3a}
+.ract{display:grid;gap:6px;justify-items:end}
+.val,.mp{font-family:'Young Serif',serif;font-size:22px;color:#7a5a12}
+.val small,.mp small{font-family:'Nunito Sans',sans-serif;font-size:12px;color:#7a6a4a}
+button.sm{min-height:38px;padding:6px 14px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+.star{color:#e0a52a}
+.feat{background:linear-gradient(90deg,#fff1cf,#fde6b0);border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:14.5px}
+.tr{font-size:12px;font-weight:800;border-radius:6px;padding:1px 6px}.tr.up{background:#e3f0d4;color:#3a6a24}.tr.dn{background:#fbe1dc;color:#a0392b}
+.empty{background:#fff;border-radius:14px;padding:18px;text-align:center;color:#4a4a3a}
+.coinfly{position:absolute;right:120px;top:20px;color:#ffe08a;font-family:'Young Serif',serif;font-size:28px;text-shadow:0 2px 6px rgba(0,0,0,.6);animation:cf 1.1s ease-out forwards;pointer-events:none;z-index:3}
+@keyframes cf{from{transform:translateY(0);opacity:1}to{transform:translateY(-46px);opacity:0}}
+.mentor.bad{background:#fde3e3}
+#fade{position:fixed;inset:0;background:#0b140d;opacity:0;pointer-events:none;transition:opacity .45s;z-index:30}
+#fade.on{opacity:1}
+#hud .coins{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:20px;font-family:'Young Serif',serif;font-weight:400}
+#hud .klab{font-size:12px;font-weight:700;opacity:.85}
+@media(max-width:720px){#cabin .cpanel{top:auto;height:66vh;right:8px;left:8px;bottom:8px;width:auto}.cstats{position:static;margin-top:6px}#cabin h2{font-size:22px}.rcard{flex-wrap:wrap}.rcard .ricon{width:64px;height:64px}.ract{grid-auto-flow:column;align-items:center;width:100%;justify-content:space-between}}
 @media(max-width:720px){#insp .panel{grid-template-columns:1fr}#vwrap,#view{min-height:240px;height:240px}.ph h2{font-size:20px}.jd dl{grid-template-columns:1fr}.ri{grid-template-columns:48px minmax(0,1fr)}.ri .pts{grid-column:2}.ri img{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -100,7 +155,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px
 <canvas id="c"></canvas>
 <div id="hud" class="hidden">
   <div class="tl"><div id="dayl">Day 1 · Autumn · Sunny</div><div id="zonel" style="font-weight:400;font-size:14px"></div><div id="timel">08:00</div><div id="clockbar"><div id="clockfill"></div></div></div>
-  <div class="tr"><div id="score">0</div><div id="streakl">Streak 0</div><div id="bestl" style="font-weight:400;font-size:13px">Best 0</div></div>
+  <div class="tr"><div class="klab">Knowledge</div><div id="score">0</div><div class="coins"><span class="ic coin" style="width:16px;height:16px;border-radius:50%;display:inline-block;background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a52a 60%,#a8701a)"></span><span id="coinsl">0</span></div><div id="streakl">Streak 0</div><div id="bestl" style="font-weight:400;font-size:13px">Best 0</div></div>
   <div id="cross"></div>
   <div id="toast"></div>
   <button id="prompt" class="hidden">Inspect</button>
@@ -118,7 +173,8 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px
       <div class="row"><button class="prim" id="bStart">Start foraging</button><button class="sec" id="bNew">New game</button><button class="sec" id="bHow">How to play</button><button class="sec" id="bCred">Credits</button></div>
       <div id="how" class="hidden" style="font-size:15px">
         <p style="margin:0 0 6px"><b>Goal:</b> fill your basket before sunset. Inspect each find with your tools, then sort it into Edible, Inedible, Poisonous, Deadly or Not sure. Vesna, an old forager, reviews your basket at the end of the day.</p>
-        <p style="margin:0 0 6px"><b>Points:</b> common 10, uncommon 25, rare 50. Correct sorts in a row build a streak bonus. Naming the species adds 50%. Calling a poisonous mushroom edible costs points. Calling a deadly one edible wipes out all your points. “Not sure” is always safe.</p>
+        <p style="margin:0 0 6px"><b>Knowledge:</b> common 10, uncommon 25, rare 50. Correct sorts in a row build a streak bonus. Naming the species adds 50%. Calling a poisonous mushroom edible costs knowledge and a doctor's bill. Calling a deadly one edible throws away the whole day: the catch, the day's knowledge, and a hospital bill. “Not sure” is always safe, but unsure mushrooms never go in the pan.</p>
+        <p style="margin:0 0 6px"><b>The cabin:</b> every day starts and ends at your cabin. Edible finds go to the pantry. Cook real European dishes in the kitchen, preserve porcini and morels so they never spoil, and sell at the market for coins. Fresh mushrooms lose value each day.</p>
         <p style="margin:0"><b>PC:</b> WASD to walk, drag the mouse to look, Shift to run, E to inspect, J for the journal, H to head home. <b>Phone:</b> joystick on the left, drag on the right to look.</p>
       </div>
       <div class="disc"><b>For learning only.</b> Never eat a wild mushroom based on this game, a photo or an app. Mushrooms vary with age, weather and place. Have every find checked in person by an experienced expert.</div>
@@ -155,6 +211,17 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px
     <div id="jbody"></div>
   </div>
 </div>
+
+<div id="cabin" class="hidden">
+  <div class="cpanel">
+    <div class="chead"><h2 id="cabTitle">Morning</h2><div id="cabSub"></div>
+      <div class="cstats"><span class="chip" title="Coins"><span class="ic coin"></span><span id="cabCoins">0</span></span><span class="chip" title="Knowledge"><span class="ic know"></span><span id="cabKnow">0</span></span></div>
+      <div id="cabTabs"></div></div>
+    <div id="cabBody"></div>
+    <div class="cfoot"><div id="cabVesna"></div><div class="row"><button class="sec" id="cabJournal">Journal</button><button class="prim" id="cabGo">Head into the forest</button></div></div>
+  </div>
+</div>
+<div id="fade"></div>
 
 <div id="review" class="ov hidden">
   <div class="panel">

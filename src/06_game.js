@@ -10,7 +10,8 @@ const ZONE_LABEL={conifer:'pine and spruce wood',broadleaf:'oak and beech wood',
 // ---------- Save ----------
 const SAVE_KEY='forager_v1';
 let S;
-function freshSave(){return{total:0,best:0,streak:0,day:1,known:{},history:[]};}
+// total = knowledge (never spent); coins = money for the market and, later, gear
+function freshSave(){return{total:0,best:0,streak:0,day:1,known:{},history:[],coins:START_COINS,pantry:[],mkt:{},cooked:{},agedDay:1,earned:0};}
 function load(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY));if(j&&typeof j.total==='number')return Object.assign(freshSave(),j);}catch(e){}return null;}
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 S=load()||freshSave();
@@ -20,7 +21,7 @@ const player={x:0,z:5,yaw:0,pitch:-.12,vx:0,vz:0};
 const keys={};let joy={x:0,y:0};
 addEventListener('keydown',e=>{keys[e.code]=true;
   if(state!=='play')return;
-  if(e.code==='KeyE'&&nearest)openInspect(nearest);
+  if(e.code==='KeyE'&&nearest)openInspect(nearest);else if(e.code==='KeyE'&&nearDoor)goHome();
   if(e.code==='KeyJ')openJournal();
   if(e.code==='KeyH')goHome();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
@@ -39,13 +40,14 @@ const endLook=e=>looks.delete(e.pointerId);canvas.addEventListener('pointerup',e
 if(isTouch)$('joy').classList.remove('hidden');
 
 // ---------- Day state ----------
-let state='title',day=null,finds=[],nearest=null;
+let state='title',day=null,finds=[],nearest=null,nearDoor=false;
 function seasonFor(d){return SEASONS[Math.floor((d-1)/3)%3];}
 function rollWeather(d){const r=rng(d*7919+13)();return r<.45?'sunny':r<.8?'rain':'fog';}
 const findGroup=new THREE.Group();scene.add(findGroup);
 const sparkMat=new THREE.SpriteMaterial({map:canvasTex('spark',64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(.3,'rgba(255,240,180,.5)');gr.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);}),transparent:true,depthWrite:false});
 
 function startDay(){
+  const spoiled=agePantry();S.earned=0;save();
   const season=seasonFor(S.day),weather=rollWeather(S.day);
   day={season,weather,time:DAY_START,basket:[]};
   paintGround(season);paintPlants(season);setTreeSeason(season);setEnv(weather==='sunny'?'sunny':'overcast');
@@ -74,6 +76,7 @@ function startDay(){
   }
   player.x=0;player.z=5;player.yaw=0;player.pitch=-.15;
   renderer.compileAsync?.(scene,camera).catch(()=>{});
+  if(spoiled.length)setTimeout(()=>toast(`${spoiled.length} item${spoiled.length>1?'s':''} in the pantry went bad overnight.`),3400);
   updateHUD();toast(`Day ${S.day}: ${SEASON_LABEL[season]}, ${weather==='sunny'?'sunny':weather==='rain'?'rain overnight. More mushrooms are up':'thick fog'}.`);
   state='play';
 }
@@ -84,7 +87,7 @@ const WLABEL={sunny:'Sunny',rain:'Rain',fog:'Fog'};
 function updateHUD(){
   if(!day)return;$('dayl').textContent=`Day ${S.day} · ${SEASON_LABEL[day.season]} · ${WLABEL[day.weather]}`;$('zonel').textContent='In the '+ZONE_LABEL[zoneAt(player.x,player.z)];
   $('timel').textContent=fmtTime(day.time);$('clockfill').style.width=((day.time-DAY_START)/(DAY_END-DAY_START)*100)+'%';
-  $('score').textContent=S.total;$('streakl').textContent='Streak '+S.streak+(S.streak>0?` (×${mult().toFixed(1)})`:'');$('bestl').textContent='Best '+S.best;
+  $('score').textContent=S.total;$('coinsl').textContent=S.coins;$('streakl').textContent='Streak '+S.streak+(S.streak>0?` (×${mult().toFixed(1)})`:'');$('bestl').textContent='Best '+S.best;
   $('basketl').textContent=`Basket ${day.basket.length} / ${BASKET_MAX}`;
 }
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200);}
@@ -226,7 +229,7 @@ function scoreItem(it){
 const MENTOR={
  right:['Well spotted.','Good. That is exactly right.','Yes. You read it well.'],
  unsure:['Wise to hold back. Here is what it was.','No shame in “not sure”. That is how foragers live long.'],
- wipe:['Stop. This one would have killed you. Every point is gone.'],
+ wipe:['Stop. This one would have killed you. The whole day is lost.'],
  sick:['That would have made you very ill.'],
  ruined:['Not dangerous, but it would have ruined the pan.'],
  close:['Not something to eat, true, but look more closely.'],
@@ -234,25 +237,35 @@ const MENTOR={
 };
 function goHome(){if(state!=='play'&&state!=='inspect')return;if(state==='inspect')closeInspect();state='review';showReview();}
 function showReview(){
-  const items=day.basket;let html='';let dayPts=0;const before=S.total;
+  const items=day.basket;let html='';const before=S.total;let wiped=false,bills=0;const keep=[];
   html+=`<div class="mentor"><div class="av">V</div><div><b>Vesna:</b> ${items.length?`Let us see what you found. ${items.length} finds.`:'An empty basket? Tomorrow, look more carefully.'}</div></div>`;
   for(const it of items){
     const sp=SPI[it.id],r=scoreItem(it);
-    if(r.kind==='wipe'){dayPts-=S.total+dayPts;S.total=0;}else{S.total=Math.max(0,S.total+r.pts);dayPts+=r.pts;}
+    if(r.kind==='wipe'){wiped=true;bills+=HOSPITAL_BILL;}else{S.total=Math.max(0,S.total+r.pts);}
+    if(r.kind==='sick')bills+=DOCTOR_BILL;
+    if(it.put==='edible'&&sp.cat==='edible')keep.push(sp.id);
     if(r.streak==='inc')S.streak++;else if(r.streak==='reset')S.streak=0;
-    S.best=Math.max(S.best,S.total);S.known[sp.id]=true;
+    S.known[sp.id]=true;
     const m=MENTOR[r.kind];const say=m[(it.seed>>>0)%m.length];
     const named=it.guess?(it.guess===sp.id?' You named it correctly (+50%).':` You named it ${esc(SPI[it.guess]?.name||'?')}.`):'';
-    html+=`<div class="ri ${r.kind==='wipe'?'wipe':''}"><img alt="" src="${thumb(sp.id)}"><div><b>${esc(sp.name)}</b> <i>${esc(sp.latin)}</i> <span class="badge" style="background:${CAT[sp.cat].col}">${CAT[sp.cat].label}</span><br><small>You chose: ${CAT[it.put].label}.${named}</small><div style="margin-top:4px">${esc(say)} ${esc(sp.tip)}</div></div><div class="pts" style="color:${r.kind==='wipe'||r.pts<0?'#c0262d':r.pts>0?'#2f7a2a':'#6a6a6a'}">${r.kind==='wipe'?'All lost':(r.pts>0?'+':'')+r.pts}</div></div>`;
+    const goes=it.put==='edible'&&sp.cat==='edible'?' <span class="badge" style="background:#5a7a3a">to the pantry</span>':'';
+    html+=`<div class="ri ${r.kind==='wipe'?'wipe':''}"><img alt="" src="${thumb(sp.id)}"><div><b>${esc(sp.name)}</b> <i>${esc(sp.latin)}</i> <span class="badge" style="background:${CAT[sp.cat].col}">${CAT[sp.cat].label}</span>${goes}<br><small>You chose: ${CAT[it.put].label}.${named}</small><div style="margin-top:4px">${esc(say)} ${esc(sp.tip)}</div></div><div class="pts" style="color:${r.kind==='wipe'||r.pts<0?'#c0262d':r.pts>0?'#2f7a2a':'#6a6a6a'}">${r.kind==='wipe'?'Day lost':(r.pts>0?'+':'')+r.pts}</div></div>`;
   }
+  // a deadly mushroom in the edible basket spoils everything it touched: the whole catch goes, and so does the day's knowledge
+  if(wiped){S.total=Math.min(S.total,before);keep.length=0;}
+  const paid=Math.min(S.coins,bills);S.coins-=paid;
+  for(const k of keep)S.pantry.push({k,age:0,q:1});
+  S.best=Math.max(S.best,S.total);
   S.history.push({day:S.day,pts:S.total-before});
-  S.day++;save();
+  S.day++;S.agedDay=Math.max(S.agedDay,S.day-1);save();
   const nextSeason=seasonFor(S.day);
-  html+=`<div class="mentor"><div class="av">V</div><div><b>Day total:</b> ${S.total-before>=0?'+':''}${S.total-before} points. <b>Score:</b> ${S.total}. <b>Best:</b> ${S.best}. <b>Journal:</b> ${Object.keys(S.known).length} of ${SP.length} species.${nextSeason!==day.season?` <br>Tomorrow the season turns to <b>${SEASON_LABEL[nextSeason]}</b>. Different mushrooms will be up.`:''}</div></div>`;
+  if(wiped)html+=`<div class="mentor bad"><div class="av">V</div><div><b>Vesna:</b> A deadly mushroom went into your edible basket. I am throwing the whole basket away: fragments and spores rub off on everything next to them. You learn nothing from a day like this except caution. <b>Hospital bill: ${paid} coins.</b> In real life this mistake can kill.</div></div>`;
+  else if(bills)html+=`<div class="mentor bad"><div class="av">V</div><div><b>Vesna:</b> Eating that would have made you ill. <b>Doctor: ${paid} coins.</b></div></div>`;
+  html+=`<div class="mentor"><div class="av">V</div><div><b>Knowledge today:</b> ${S.total-before>=0?'+':''}${S.total-before}. <b>Total:</b> ${S.total}. <b>Coins:</b> ${S.coins}. <b>Journal:</b> ${Object.keys(S.known).length} of ${SP.length} species.<br>${keep.length?`<b>${keep.length} mushroom${keep.length>1?'s':''}</b> go home to the pantry.`:'Nothing for the pantry today.'}${items.some(it=>it.put==='unsure'&&SPI[it.id].cat==='edible')?' The edible ones you were not sure about stay here: if you are not sure, it does not go in the pan.':''}${nextSeason!==day.season?` <br>Tomorrow the season turns to <b>${SEASON_LABEL[nextSeason]}</b>. Different mushrooms will be up.`:''}</div></div>`;
   html+=`<div class="disc">Remember: this game is for learning only. Never eat a wild mushroom without having it checked in person by an expert.</div>`;
-  html+=`<div class="row"><button class="prim" id="bNext">Next day</button><button class="sec" id="bRJ">Open journal</button></div>`;
+  html+=`<div class="row"><button class="prim" id="bNext">Back to the cabin</button><button class="sec" id="bRJ">Open journal</button></div>`;
   $('rbody').innerHTML=html;$('rtitle').textContent=`Evening review, day ${S.day-1}`;$('review').classList.remove('hidden');
-  $('bNext').onclick=()=>{$('review').classList.add('hidden');startDay();};
+  $('bNext').onclick=()=>{$('review').classList.add('hidden');fade(()=>enterCabin('evening'));};
   $('bRJ').onclick=()=>openJournal(true);
   sfx('review');updateHUD();
 }
@@ -286,11 +299,11 @@ $('jClose').onclick=()=>{$('journal').classList.add('hidden');if(!journalFromRev
 // ---------- Buttons ----------
 $('bJournal').onclick=()=>openJournal();
 $('bHome').onclick=()=>{if(state==='play')goHome();};
-$('prompt').onclick=()=>{if(nearest&&state==='play')openInspect(nearest);};
+$('prompt').onclick=()=>{if(state!=='play')return;if(nearest)openInspect(nearest);else if(nearDoor)goHome();};
 $('bHow').onclick=()=>$('how').classList.toggle('hidden');
 $('bStart').textContent=S.day>1?`Continue (day ${S.day})`:'Start foraging';
 $('bNew').classList.toggle('hidden',S.day<=1&&S.total===0);
-$('bStart').onclick=()=>{audioInit();$('title').classList.add('hidden');$('hud').classList.remove('hidden');startDay();};
+$('bStart').onclick=()=>{audioInit();$('title').classList.add('hidden');enterCabin('morning');};
 $('bNew').onclick=()=>{S=freshSave();save();for(const k in thumbCache)delete thumbCache[k];$('bStart').click();};
 $('bSound').onclick=()=>{audioInit();muted=!muted;if(master)master.gain.value=muted?0:.6;$('bSound').textContent=muted?'Sound off':'Sound on';};
 
@@ -312,6 +325,8 @@ function sfx(k){if(!actx)return;const t=actx.currentTime;
   if(k==='tool')tone(700,t,.08,'square',.05,500);
   if(k==='basket'){tone(520,t,.12,'triangle',.18);tone(780,t+.09,.16,'triangle',.15);}
   if(k==='review'){[523,659,784].forEach((f,i)=>tone(f,t+i*.12,.4,'sine',.12));}
+  if(k==='coin'){tone(1320,t,.09,'triangle',.12);tone(1760,t+.07,.18,'triangle',.1);}
+  if(k==='cook'){for(let i=0;i<7;i++)tone(180+Math.random()*90,t+i*.035,.06,'sawtooth',.03,90);[392,523,659].forEach((f,i)=>tone(f,t+.3+i*.09,.3,'sine',.1));}
 }
 let birdT=0;function birds(dt){if(!actx||!day||day.weather==='rain'||state!=='play')return;birdT-=dt;if(birdT<0){birdT=2+Math.random()*5;const t=actx.currentTime,f=2200+Math.random()*1800;for(let i=0;i<2+Math.random()*4;i++)tone(f*(1+Math.random()*.2),t+i*.11,.09,'sine',.04,f*1.3);}}
 
@@ -336,17 +351,21 @@ function tick(){
     for(const f of finds){const dx=f.x-player.x,dz=f.z-player.z,d=Math.hypot(dx,dz);
       f.spk.visible=d<18&&d>2.6;f.obj.visible=d<34;if(f.spk.visible){f.spk.position.y=f.y+.6+Math.sin(performance.now()/400+f.uid)*.08;}
       if(d<best){const dot=(dx*fwd.x+dz*fwd.z)/(d||1);if(dot>.3||d<1.2){best=d;nearest=f;}}}
-    $('prompt').classList.toggle('hidden',!nearest);
-    if(nearest)$('prompt').textContent=isTouch?'Inspect':'Inspect (E)';
+    nearDoor=!nearest&&Math.hypot(player.x-CABIN_DOOR.x,player.z-CABIN_DOOR.z)<2.2;
+    $('prompt').classList.toggle('hidden',!nearest&&!nearDoor);
+    if(nearest)$('prompt').textContent=isTouch?'Inspect':'Inspect (E)';else if(nearDoor)$('prompt').textContent=isTouch?'Go inside, end the day':'Go inside, end the day (E)';
     updateHUDLight();birds(dt);
   }
+  if(state==='cabin'){const T=performance.now()/1000;player.yaw=CABIN_VIEW.yaw+Math.sin(T*.11)*.025;player.pitch=CABIN_VIEW.pitch+Math.sin(T*.07)*.01;}
   const gy=heightAt(player.x,player.z);
   // a little head bob while walking
   const moving=state==='play'&&(Math.abs(joy.x)+Math.abs(joy.y)>.1||keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||keys.ArrowUp||keys.ArrowDown);
   bobT+=moving?dt*((keys.ShiftLeft||keys.ShiftRight)?11:7.5):0;const bob=moving?Math.sin(bobT)*.035:0;
   camera.position.set(player.x,gy+1.62+bob,player.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
   const T=performance.now()/1000;WIND.uTime.value=T;
-  const w=day?day.weather:'sunny',tt=day?(day.time-DAY_START)/(DAY_END-DAY_START):.32;
+  const inCab=state==='cabin'||(state==='journal'&&cabinOpen());
+  const w=inCab?cabinSky.w:day?day.weather:'sunny',tt=inCab?cabinSky.tt:day?(day.time-DAY_START)/(DAY_END-DAY_START):.32;
+  updateCabinFx(dt,T);
   WIND.uWind.value=w==='rain'?1.8:w==='fog'?.5:1;
   setSky(w,tt,player.x,player.z);
   updateWeather(dt,T,w,day?day.season:'autumn',tt,player.x,gy+1.6,player.z);
@@ -357,13 +376,14 @@ function tick(){
   dynRes(dt);
   if(state==='inspect'&&vModel){if(vSoil)vSoil.visible=vRot.x>-.9;if(!vDrag)vRot.y+=dt*.4;vRot.x+=(vRot.tx-vRot.x)*Math.min(1,dt*6);vPivot.rotation.set(vRot.x,vRot.y,0,'XYZ');sizeView();vr.render(vScene,vCam);}
 }
-let bobT=0,REAL_DAY_SCALE=1;
+let bobT=0,REAL_DAY_SCALE=1;const CABIN_DOOR={x:0,z:8.9};
+function cabinOpen(){return !$('cabin').classList.contains('hidden');}
 let hudT=0;function updateHUDLight(){hudT++;if(hudT%10===0)updateHUD();}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();applySize();});
 paintGround('autumn');paintPlants('autumn');setTreeSeason('autumn');setEnv('sunny');
 updateFields(player.x,player.z,player.yaw,true);
 renderer.setAnimationLoop(tick);
-window.__game={renderer,scene,camera,setQuality,get Q(){return QK},thumb,SP,get state(){return state},get day(){return day},get finds(){return finds},S:()=>S,player,openInspect,useTool,sortInto,goHome};
+window.__game={enterCabin,cook,sell,get cabinTab(){return cabinTab},setTab(t){cabinTab=t;renderCabin();},renderer,scene,camera,setQuality,get Q(){return QK},thumb,SP,get state(){return state},get day(){return day},get finds(){return finds},S:()=>S,player,openInspect,useTool,sortInto,goHome};
 // ---------- Settings and credits ----------
 $('quality').value=QK;$('quality').onchange=e=>setQuality(e.target.value);
 $('bCred').onclick=async()=>{$('credits').classList.remove('hidden');
