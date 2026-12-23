@@ -51,6 +51,19 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .x{background:rgba(255,255,255,.15);color:#fff}
 .disc{background:#fff4dc;border-left:5px solid var(--acc);padding:10px 14px;border-radius:8px;font-size:14px}
 /* Title */
+.mappanel{max-width:1180px!important;width:100%;padding:0}
+.mapwrap{background:#ecdcb4;align-items:start;display:grid;grid-template-columns:1fr 300px;gap:0;max-height:calc(100vh - 110px)}
+#mapsvg{width:100%;height:auto;display:block;background:#ecdcb4;max-height:calc(100vh - 110px)}
+#mapsvg .reg{cursor:pointer;outline:none}#mapsvg .reg:hover ellipse:first-child,#mapsvg .reg:focus ellipse:first-child{stroke:#c0262d;stroke-width:3}
+#mapinfo{max-height:min(calc(100vh - 110px),calc((min(1180px,100vw - 24px) - 300px)*.62));padding:16px 18px;background:var(--paper);overflow:auto;font-size:15px;border-left:1px solid rgba(0,0,0,.1)}
+#mapinfo h3{margin:2px 0 8px;font-size:22px;line-height:1.2}#mapinfo .mtype{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#6a6a5a;font-weight:700}
+#mapinfo .lk{font-size:12px;background:#5a4a30;color:#fff;border-radius:999px;padding:2px 8px;vertical-align:middle}
+#mapinfo .msp{color:#4a4a3a}#mapinfo .here{display:inline-block;background:#c0262d;color:#fff;font-weight:800;border-radius:999px;padding:4px 12px}
+#mapinfo .need{font-weight:800;margin:10px 0 6px}#mapinfo .req{margin:0 0 10px}#mapinfo .rl{display:flex;justify-content:space-between;font-size:14px}
+#mapinfo .bar{height:8px;border-radius:4px;background:#ddd3bb;overflow:hidden}#mapinfo .bar i{display:block;height:100%;background:var(--acc)}#mapinfo .req.ok .bar i{background:var(--moss)}
+#mapinfo .stars{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:6px}#mapinfo .stars li{display:flex;gap:8px;align-items:center;opacity:.55}#mapinfo .stars li.got{opacity:1}#mapinfo .stars span{font-size:22px;color:#b9ae94}#mapinfo .stars li.got span{color:#e3a11e}#mapinfo .stars b{display:block;font-size:14px;line-height:1.2}#mapinfo .stars small{color:#6a6a5a}
+#mapinfo button{width:100%;margin-top:6px}#mapinfo .msoon{font-size:13px;color:#6a6a5a;margin:8px 0 0}
+@media (max-width:820px){.mapwrap{grid-template-columns:1fr;overflow:auto}#mapinfo{max-height:none;border-left:0;border-top:1px solid rgba(0,0,0,.1)}}
 #title{background:radial-gradient(ellipse at 50% 30%,rgba(23,49,31,.25),rgba(10,22,14,.85))}
 #journal{z-index:12}
 #title .panel{max-width:560px;padding:0}
@@ -212,7 +225,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="body">
       <div class="row"><label for="region"><b>Region</b></label><select id="region"><option value="eu">Europe</option><option disabled>Balkans (coming later)</option><option disabled>Scandinavia (coming later)</option></select></div>
       <div class="row"><label for="quality"><b>Graphics</b></label><select id="quality"><option value="low">Low (older phones)</option><option value="medium">Medium (phones)</option><option value="high">High (computers)</option></select></div>
-      <div class="row"><button class="prim" id="bStart">Start foraging</button><button class="sec" id="bNew">New game</button><button class="sec" id="bHow">How to play</button><button class="sec" id="bCred">Credits</button></div>
+      <div class="row"><button class="prim" id="bStart">Start foraging</button><button class="sec" id="bNew">New game</button><button class="sec" id="bMap">Map</button><button class="sec" id="bHow">How to play</button><button class="sec" id="bCred">Credits</button></div>
       <div id="how" class="hidden" style="font-size:15px">
         <p style="margin:0 0 6px"><b>Goal:</b> fill your basket before sunset. Inspect each find with your tools, then sort it into Edible, Inedible, Poisonous, Deadly or Not sure. Vesna, an old forager, reviews your basket at the end of the day.</p>
         <p style="margin:0 0 6px"><b>Knowledge:</b> common 10, uncommon 25, rare 50. Correct sorts in a row build a streak bonus. Naming the species adds 50%. Calling a poisonous mushroom edible costs knowledge and a doctor's bill. Calling a deadly one edible throws away the whole day: the catch, the day's knowledge, and a hospital bill. “Not sure” is always safe, but unsure mushrooms never go in the pan.</p>
@@ -240,6 +253,12 @@ button:disabled{opacity:.45;cursor:default}
   </div>
 </div>
 
+<div id="mapov" class="ov hidden">
+  <div class="panel mappanel">
+    <div class="ph"><h2>Map of the forests</h2><button class="x" id="mapClose">Close</button></div>
+    <div class="mapwrap"><svg id="mapsvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet"></svg><div id="mapinfo"></div></div>
+  </div>
+</div>
 <div id="credits" class="ov hidden">
   <div class="panel">
     <div class="ph"><h2>Credits</h2><button class="x" id="cClose">Close</button></div>
