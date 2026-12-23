@@ -28,6 +28,7 @@ Every third-party asset is CC0 1.0 (public domain). Attribution is not required,
 | [LeafSet023](https://ambientcg.com/view?id=LeafSet023) | ambientCG | ambientCG (Lennart Demes) | CC0 1.0 | colour + opacity merged to WebP, leaf rectangles detected |
 | [Forest Grove](https://polyhaven.com/a/forest_grove) | Poly Haven | Dimitrios Savva, Jarod Guest | CC0 1.0 | none |
 | [Hochsal Forest](https://polyhaven.com/a/hochsal_forest) | Poly Haven | Adrian Kubasa | CC0 1.0 | none |
+| [Generic hand, left and right](https://github.com/immersive-web/webxr-input-profiles) | WebXR Input Profiles (npm `@webxr-input-profiles/assets` 1.0.20) | Amazon.com, Inc. and contributors | MIT | posed into a grip in code, skin material replaced |
 
 Made in code (no external assets): all 22 mushroom models and their textures, tree trunks and branches, birch bark, the sky, grass, weather effects and the cabin.
 

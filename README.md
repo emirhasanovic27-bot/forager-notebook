@@ -4,6 +4,8 @@ A 3D browser game about learning real European forest mushrooms. Walk an open fo
 
 Every day starts and ends at your cabin on the forest edge. Edible finds go to the pantry, where fresh mushrooms lose value each day. Cook real European dishes in the kitchen (porcini risotto, morels in cream, kulajda, salted saffron milkcaps and more), dry porcini and morels so they keep, and sell at the village market, where prices fall if you flood it and one item is in demand each day. Knowledge and coins are separate: knowledge comes from correct identification, coins from the market.
 
+Coins buy gear in four tiers (Basic, Medium, High, Premium): knife, basket, loupe, brush, compass, boots, raincoat and camera. Medium needs 100 knowledge, High needs 400 knowledge and 12 species, and each Premium item has its own challenge and is sold only by a travelling merchant every 7 days. The knife goes dull and is sharpened at the cabin. The knife and basket are visible in first person, and the basket fills as you pick. The camera takes photos that a nature magazine buys.
+
 **Play it:** https://emirhasanovic27-bot.github.io/forager-notebook/ (first beta: [/beta/](https://emirhasanovic27-bot.github.io/forager-notebook/beta/))
 
 Built with [three.js](https://threejs.org) r187, no bundler, no framework.
@@ -36,6 +38,8 @@ Every push to `main` runs `.github/workflows/pages.yml`, which builds the game a
 | `src/species.js` | The 22 real species: traits, edibility, look-alikes, rarity |
 | `src/recipes.js` | Market prices, shelf life and the 15 real European recipes |
 | `src/07_cabin.js` | Cabin screen: pantry, kitchen and market |
+| `src/gear.js` | Gear data: 8 items × 4 tiers, unlock rules, premium challenges, loupe close-ups |
+| `src/08_gear.js` | Gear tab, merchant cart, gear in hand, compass and map, photos |
 | `game/assets/` | Processed assets: models (`.glb`, meshopt), HDR skies, WebP textures, leaf atlases, `credits.json` |
 | `pipeline/` | Asset pipeline: `fetch.py` downloads from Poly Haven and ambientCG, `build.mjs` optimises them |
 | `tools/` | Headless Chrome screenshot scripts for visual checks |
