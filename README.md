@@ -65,3 +65,5 @@ All third-party assets are CC0 1.0 from [Poly Haven](https://polyhaven.com) and 
 ## Repository size
 
 Processed assets are about 22 MB, with no single file over 2 MB, so they are stored as normal git files rather than Git LFS. If larger source assets (raw downloads, 4K textures) are ever committed, move `*.glb`, `*.hdr` and large textures to LFS first.
+
+**Map and Mushroom Stars:** the title screen has a Map of six forests. Hollowmere Wood is home; the others show "?" until opened. Each forest has 10 Mushroom Stars (src/regions.js); 6 stars plus enough total knowledge open the next forest. The new forests themselves are not built yet.
