@@ -12,7 +12,7 @@ function pickQuality(seed){
   const dmg=sharp?k.dmg:.1;const hurt=r<dmg;if(hurt)q*=.8;
   return{q:Math.round(q*100)/100,hurt};
 }
-function useKnife(){fpCut=1;S.knifeUses=(S.knifeUses||0)+1;if(S.knifeUses===gS('knife').life)setTimeout(()=>toast('Your knife has gone dull. Sharpen it at the cabin.'),1600);}
+function useKnife(){S.knifeUses=(S.knifeUses||0)+1;if(S.knifeUses===gS('knife').life)setTimeout(()=>toast('Your knife has gone dull. Sharpen it at the cabin.'),1600);}
 function tierLock(id,t){// null if it can be bought now, else the reason
   if(t>3)return'Top tier';
   if(t===3){const c=PREMIUM_CHAL[id];if(c.get()<c.need)return`${c.label} (${Math.min(c.get(),c.need)} of ${c.need})`;
@@ -155,21 +155,14 @@ function fillBasket(){if(!basketFill)return;basketFill.clear();if(!day)return;
 let handT=0;
 // walk sway in a figure eight, slow breathing when still, and the hands trail a little behind fast turns
 const KNIFE_REST=new THREE.Vector3(),BASKET_REST=new THREE.Vector3();let lastYawH=0,lagX=0,lagY=0,lastPitchH=0,walkW=0;
-const fpEl=document.getElementById('fpHands'),fpL=document.getElementById('fpL'),fpR=document.getElementById('fpR');let fpCut=0;
-function updateHands(dt,moving){hands.visible=false;const on=state==='play';fpEl.style.display=on?'':'none';if(!on)return;
+function updateHands(dt,moving){hands.visible=false;if(state!=='play')return;
   walkW+=((moving?1:0)-walkW)*Math.min(1,dt*4);handT+=dt*(1.3+walkW*6.2);
   const dy=player.yaw-lastYawH,dp=player.pitch-lastPitchH;lastYawH=player.yaw;lastPitchH=player.pitch;
   lagX+=(Math.max(-.06,Math.min(.06,dy*1.5))-lagX)*Math.min(1,dt*8);lagY+=(Math.max(-.05,Math.min(.05,dp*1.2))-lagY)*Math.min(1,dt*8);
   const br=Math.sin(handT*.9)*.004*(1-walkW),sx=Math.sin(handT)*.012*walkW,sy=Math.abs(Math.cos(handT))*.014*walkW;
   handKnife.position.set(KNIFE_REST.x+sx+lagX*.5,KNIFE_REST.y-sy+br-lagY*.4,KNIFE_REST.z);
   handBasket.position.set(BASKET_REST.x-sx*.8+lagX*.5,BASKET_REST.y-sy*.8+br*.7-lagY*.4,BASKET_REST.z);
-  handBasket.rotation.z=.1+Math.sin(handT)*.04*walkW;handKnife.rotation.z=.35+Math.sin(handT+1)*.03*walkW;
-  const vh=innerHeight/100,lx=(sx-lagX*.5)*-900,ly=(sy-br+lagY*.4)*900;fpCut=Math.max(0,fpCut-dt*3);
-  fpL.style.transform=`translate(${lx.toFixed(1)}px,${(ly+5*vh).toFixed(1)}px) rotate(${(Math.sin(handT)*1.2*walkW-lagX*8).toFixed(2)}deg)`;
-  const cut=Math.sin(Math.min(1,fpCut)*Math.PI);
-  fpR.style.transform=`translate(${(-lx*.9-cut*40).toFixed(1)}px,${(ly*1.1+5*vh-cut*30).toFixed(1)}px) rotate(${(-Math.sin(handT+1)*1.2*walkW-lagX*8-cut*12).toFixed(2)}deg)`;
-  const lit=Math.min(1,.5+sun.intensity*.12+scene.environmentIntensity*.25);
-  fpEl.style.filter=`brightness(${lit.toFixed(2)}) saturate(${(.75+lit*.2).toFixed(2)})`;}
+  handBasket.rotation.z=.1+Math.sin(handT)*.04*walkW;handKnife.rotation.z=.35+Math.sin(handT+1)*.03*walkW;}
 
 // ---------- Compass and map ----------
 const mapC=document.getElementById('minimap'),mapG=mapC.getContext('2d');
@@ -229,3 +222,32 @@ addEventListener('keydown',e=>{if(e.code==='KeyP'&&state==='play')takePhoto();})
 
 // gear runs after the game file: attach hands to the camera and park the cart now
 scene.add(camera);camera.add(hands);buildHands();buildCart();
+
+// Action menu near a mushroom, and the basket in the corner
+const EYE_SVG='<path d="M4 24 Q24 6 44 24 Q24 42 4 24 Z" fill="#f2ead2" stroke="#444" stroke-width="3"/><circle cx="24" cy="24" r="8" fill="#5a7a3a" stroke="#333" stroke-width="2"/><circle cx="24" cy="24" r="3" fill="#111"/>';
+const ACTS=[
+  {k:'knife',label:'Knife',key:'1',icon:()=>GICON.knife,ok:()=>true,run:f=>{openInspect(f);useTool('cut');}},
+  {k:'camera',label:'Camera',key:'2',icon:()=>GICON.camera,ok:()=>gT('camera')>=0,run:()=>takePhoto()},
+  {k:'loupe',label:'Loupe',key:'3',icon:()=>GICON.loupe,ok:()=>gT('loupe')>=0,run:f=>{openInspect(f);useTool('lens');}},
+  {k:'inspect',label:'Inspect',key:'E',icon:()=>EYE_SVG,ok:()=>true,run:f=>openInspect(f),main:true},
+];
+let actKey='';
+function updateActMenu(){
+  const m=$('actmenu'),show=state==='play'&&!!nearest;m.classList.toggle('hidden',!show);if(!show){actKey='';return;}
+  const key=nearest.uid+'|'+gT('camera')+'|'+gT('loupe')+'|'+(nearest.photo?1:0);if(key===actKey)return;actKey=key;
+  m.innerHTML=ACTS.map((a,i)=>{const ok=a.ok()&&!(a.k==='camera'&&nearest.photo);const why=!a.ok()?' title="Buy one at the cabin"':'';
+    return `<button data-a="${i}" class="${a.main?'main':''}"${ok?'':' disabled'}${why}><svg viewBox="0 0 48 48">${a.icon()}</svg>${a.label}${isTouch?'':`<kbd>${a.key}</kbd>`}</button>`;}).join('');
+}
+$('actmenu').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b||b.disabled||state!=='play'||!nearest)return;ACTS[+b.dataset.a].run(nearest);actKey='';});
+addEventListener('keydown',e=>{if(state!=='play'||!nearest)return;const i={Digit1:0,Digit2:1,Digit3:2}[e.code];if(i===undefined)return;const a=ACTS[i];if(!a.ok()||(i===1&&nearest.photo))return;a.run(nearest);actKey='';});
+let cbKey='';
+function renderCornerBasket(){
+  const el=$('cbasket');el.style.display=state==='play'?'':'none';if(!day)return;
+  const n=day.basket.length,mx=basketMax(),key=n+'/'+mx;if(key===cbKey)return;
+  const old=cbKey?+cbKey.split('/')[0]:0;cbKey=key;$('ccnt').textContent=`${n} / ${mx}`;
+  const pile=$('cpile');if(n<old||n===0){pile.innerHTML='';}
+  for(let i=pile.children.length;i<n;i++){const it=day.basket[i],row=Math.floor(i/5),col=i%5;
+    const img=document.createElement('img');img.src=thumb(it.id);
+    img.style.left=(36+col*29+(row%2?14:0)+((it.seed||i)*7%9-4))+'px';img.style.bottom=Math.min(90,44+row*11)+'px';img.style.zIndex=String(100-row);
+    if(i<old)img.style.animation='none';pile.appendChild(img);}
+}

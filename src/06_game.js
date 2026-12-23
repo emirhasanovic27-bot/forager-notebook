@@ -89,7 +89,7 @@ function updateHUD(){
   if(!day)return;$('dayl').textContent=`Day ${S.day} · ${SEASON_LABEL[day.season]} · ${WLABEL[day.weather]}`;$('zonel').textContent='In the '+ZONE_LABEL[zoneAt(player.x,player.z)];
   $('timel').textContent=fmtTime(day.time);$('clockfill').style.width=((day.time-DAY_START)/(DAY_END-DAY_START)*100)+'%';
   $('score').textContent=S.total;$('coinsl').textContent=S.coins;$('streakl').textContent='Streak '+S.streak+(S.streak>0?` (×${mult().toFixed(1)})`:'');$('bestl').textContent='Best '+S.best;
-  $('basketl').textContent=`Basket ${day.basket.length} / ${basketMax()}`;$('bPhoto').classList.toggle('hidden',gT('camera')<0);
+  $('basketl').textContent=`Basket ${day.basket.length} / ${basketMax()}`;$('bPhoto').classList.add('hidden');if(typeof renderCornerBasket==='function')renderCornerBasket();
 }
 let toastT=0;function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,3200);}
 function mult(){return Math.min(2,1+.1*S.streak);}
@@ -373,7 +373,7 @@ function tick(){
       f.spk.visible=d<18&&d>2.6;f.obj.visible=d<34;if(f.spk.visible){f.spk.position.y=f.y+.6+Math.sin(performance.now()/400+f.uid)*.08;}
       if(d<best){const dot=(dx*fwd.x+dz*fwd.z)/(d||1);if(dot>.3||d<1.2){best=d;nearest=f;}}}
     nearDoor=!nearest&&Math.hypot(player.x-CABIN_DOOR.x,player.z-CABIN_DOOR.z)<2.2;
-    $('prompt').classList.toggle('hidden',!nearest&&!nearDoor);
+    $('prompt').classList.toggle('hidden',!!nearest||!nearDoor);updateActMenu();renderCornerBasket();
     if(nearest)$('prompt').textContent=isTouch?'Inspect':'Inspect (E)';else if(nearDoor)$('prompt').textContent=isTouch?'Go inside, end the day':'Go inside, end the day (E)';
     updateHUDLight();birds(dt);
   }

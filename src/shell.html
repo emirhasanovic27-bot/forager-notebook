@@ -28,10 +28,18 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #btns{position:absolute;right:12px;bottom:70px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
 #btns button{background:rgba(246,242,230,.92);color:var(--forest);min-width:96px}
 #toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:rgba(10,20,12,.8);padding:8px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center}
-#fpHands{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-#fpHands img{position:absolute;bottom:0;height:min(52vh,40vw);will-change:transform;user-select:none}
-#fpL{left:0;transform-origin:0 100%}#fpR{right:0;transform-origin:100% 100%}
-#hud>*:not(#fpHands){z-index:1}
+#actmenu{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}
+#actmenu button{width:74px;height:78px;border-radius:16px;border:2px solid rgba(255,255,255,.25);background:rgba(18,28,20,.72);color:#f3ecd8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0;font-size:12px;font-weight:700;line-height:1;cursor:pointer;backdrop-filter:blur(4px);transition:transform .12s,background .12s}
+#actmenu button:hover:not(:disabled){transform:translateY(-3px);background:rgba(40,60,40,.85);border-color:var(--acc)}
+#actmenu button svg{width:34px;height:34px;flex:none;display:block}#actmenu button kbd{font:600 10px/1 inherit;opacity:.6}
+#actmenu button:disabled{opacity:.38;cursor:default}#actmenu button.main{background:var(--acc);color:#2a1a05;border-color:transparent}
+#basketl{display:none!important}
+#cbasket{position:absolute;left:14px;bottom:12px;width:190px;height:150px;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#cbasket svg{position:absolute;left:0;bottom:0;width:190px;height:150px}#cbasket .pile{position:absolute;left:0;bottom:0;width:190px;height:150px}
+#cbasket .pile img{position:absolute;width:72px;height:72px;object-fit:contain;transform:translateX(-50%);animation:drop .35s ease-out}
+#cbasket .cnt{position:absolute;right:16px;bottom:10px;background:rgba(10,20,12,.75);color:#fff;border-radius:999px;padding:3px 9px;font:700 13px/1 inherit}
+@keyframes drop{from{transform:translate(-50%,-40px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+@media (max-width:700px){#actmenu button{width:60px;height:64px}#cbasket{transform:scale(.75);transform-origin:0 100%}}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7)}
 #joy{position:absolute;left:22px;bottom:70px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.55)}
@@ -185,13 +193,14 @@ button:disabled{opacity:.45;cursor:default}
 <div id="loading"><div><h1>Forager's Notebook</h1><div id="loadbar"><div id="loadfill"></div></div><div id="loadtxt">Loading the forest…</div></div></div>
 <canvas id="c"></canvas>
 <div id="hud" class="hidden">
-  <div id="fpHands"><img id="fpL" src="assets/hands/hand_basket.webp" alt=""><img id="fpR" src="assets/hands/hand_knife.webp" alt=""></div>
   <div class="tl"><div id="dayl">Day 1 · Autumn · Sunny</div><div id="zonel" style="font-weight:400;font-size:14px"></div><div id="timel">08:00</div><div id="clockbar"><div id="clockfill"></div></div></div>
   <div class="tr"><div class="klab">Knowledge</div><div id="score">0</div><div class="coins"><span class="ic coin" style="width:16px;height:16px;border-radius:50%;display:inline-block;background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a52a 60%,#a8701a)"></span><span id="coinsl">0</span></div><div id="streakl">Streak 0</div><div id="bestl" style="font-weight:400;font-size:13px">Best 0</div></div>
   <div id="cross"></div>
   <div id="cstrip" class="hidden"></div><canvas id="minimap" class="hidden" width="300" height="300"></canvas><div id="flash"></div>
   <div id="toast"></div>
   <button id="prompt" class="hidden">Inspect</button>
+  <div id="actmenu" class="hidden"></div>
+  <div id="cbasket"><svg viewBox="0 0 190 150"><path d="M38 70 Q95 -18 152 70" fill="none" stroke="#7a4a22" stroke-width="9" stroke-linecap="round"/><path d="M38 70 Q95 -18 152 70" fill="none" stroke="#c08a4c" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/><ellipse cx="95" cy="72" rx="78" ry="16" fill="#5a3418"/></svg><div class="pile" id="cpile"></div><svg viewBox="0 0 190 150"><defs><pattern id="weave" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#b07a40"/><path d="M0 3 Q4 0 8 3 T16 3" stroke="#e0ad6a" stroke-width="3" fill="none"/><path d="M0 9 Q4 12 8 9 T16 9" stroke="#8a5528" stroke-width="3" fill="none"/></pattern></defs><path d="M17 74 Q95 98 173 74 L158 138 Q95 152 32 138 Z" fill="url(#weave)" stroke="#5e3616" stroke-width="3"/><path d="M17 74 Q95 98 173 74" fill="none" stroke="#d9a462" stroke-width="7" stroke-linecap="round"/><path d="M17 74 Q95 98 173 74" fill="none" stroke="#7a4a22" stroke-width="2" stroke-dasharray="6 6"/></svg><div class="cnt" id="ccnt">0 / 12</div></div>
   <div id="btns"><button id="bPhoto" class="hidden">Photo</button><button id="bJournal">Journal</button><button id="bHome">Head home</button><button id="bSound">Sound on</button></div>
   <div id="joy" class="hidden"><div id="knob"></div></div>
   <div class="bc" id="basketl">Basket 0 / 12</div>

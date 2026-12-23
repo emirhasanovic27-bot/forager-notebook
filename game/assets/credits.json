@@ -509,27 +509,5 @@
   ],
   "file": "assets/models/hand_right.glb",
   "edits": "posed into a grip in code, skin material replaced"
- },
- {
-  "name": "First-person hand with basket",
-  "source": "Image provided by the project owner (Emir)",
-  "page": "",
-  "licence": "Project-owned",
-  "authors": [
-   "Emir"
-  ],
-  "file": "assets/hands/hand_basket.webp",
-  "edits": "background removed, split into two layers"
- },
- {
-  "name": "First-person hand with mushroom knife",
-  "source": "Image provided by the project owner (Emir)",
-  "page": "",
-  "licence": "Project-owned",
-  "authors": [
-   "Emir"
-  ],
-  "file": "assets/hands/hand_knife.webp",
-  "edits": "background removed, split into two layers"
  }
 ]
