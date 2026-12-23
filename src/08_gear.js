@@ -12,7 +12,7 @@ function pickQuality(seed){
   const dmg=sharp?k.dmg:.1;const hurt=r<dmg;if(hurt)q*=.8;
   return{q:Math.round(q*100)/100,hurt};
 }
-function useKnife(){S.knifeUses=(S.knifeUses||0)+1;if(S.knifeUses===gS('knife').life)setTimeout(()=>toast('Your knife has gone dull. Sharpen it at the cabin.'),1600);}
+function useKnife(){fpCut=1;S.knifeUses=(S.knifeUses||0)+1;if(S.knifeUses===gS('knife').life)setTimeout(()=>toast('Your knife has gone dull. Sharpen it at the cabin.'),1600);}
 function tierLock(id,t){// null if it can be bought now, else the reason
   if(t>3)return'Top tier';
   if(t===3){const c=PREMIUM_CHAL[id];if(c.get()<c.need)return`${c.label} (${Math.min(c.get(),c.need)} of ${c.need})`;
@@ -155,14 +155,21 @@ function fillBasket(){if(!basketFill)return;basketFill.clear();if(!day)return;
 let handT=0;
 // walk sway in a figure eight, slow breathing when still, and the hands trail a little behind fast turns
 const KNIFE_REST=new THREE.Vector3(),BASKET_REST=new THREE.Vector3();let lastYawH=0,lagX=0,lagY=0,lastPitchH=0,walkW=0;
-function updateHands(dt,moving){hands.visible=state==='play';if(!hands.visible)return;
+const fpEl=document.getElementById('fpHands'),fpL=document.getElementById('fpL'),fpR=document.getElementById('fpR');let fpCut=0;
+function updateHands(dt,moving){hands.visible=false;const on=state==='play';fpEl.style.display=on?'':'none';if(!on)return;
   walkW+=((moving?1:0)-walkW)*Math.min(1,dt*4);handT+=dt*(1.3+walkW*6.2);
   const dy=player.yaw-lastYawH,dp=player.pitch-lastPitchH;lastYawH=player.yaw;lastPitchH=player.pitch;
   lagX+=(Math.max(-.06,Math.min(.06,dy*1.5))-lagX)*Math.min(1,dt*8);lagY+=(Math.max(-.05,Math.min(.05,dp*1.2))-lagY)*Math.min(1,dt*8);
   const br=Math.sin(handT*.9)*.004*(1-walkW),sx=Math.sin(handT)*.012*walkW,sy=Math.abs(Math.cos(handT))*.014*walkW;
   handKnife.position.set(KNIFE_REST.x+sx+lagX*.5,KNIFE_REST.y-sy+br-lagY*.4,KNIFE_REST.z);
   handBasket.position.set(BASKET_REST.x-sx*.8+lagX*.5,BASKET_REST.y-sy*.8+br*.7-lagY*.4,BASKET_REST.z);
-  handBasket.rotation.z=.1+Math.sin(handT)*.04*walkW;handKnife.rotation.z=.35+Math.sin(handT+1)*.03*walkW;}
+  handBasket.rotation.z=.1+Math.sin(handT)*.04*walkW;handKnife.rotation.z=.35+Math.sin(handT+1)*.03*walkW;
+  const vh=innerHeight/100,lx=(sx-lagX*.5)*-900,ly=(sy-br+lagY*.4)*900;fpCut=Math.max(0,fpCut-dt*3);
+  fpL.style.transform=`translate(${lx.toFixed(1)}px,${(ly+5*vh).toFixed(1)}px) rotate(${(Math.sin(handT)*1.2*walkW-lagX*8).toFixed(2)}deg)`;
+  const cut=Math.sin(Math.min(1,fpCut)*Math.PI);
+  fpR.style.transform=`translate(${(-lx*.9-cut*40).toFixed(1)}px,${(ly*1.1+5*vh-cut*30).toFixed(1)}px) rotate(${(-Math.sin(handT+1)*1.2*walkW-lagX*8-cut*12).toFixed(2)}deg)`;
+  const lit=Math.min(1,.5+sun.intensity*.12+scene.environmentIntensity*.25);
+  fpEl.style.filter=`brightness(${lit.toFixed(2)}) saturate(${(.75+lit*.2).toFixed(2)})`;}
 
 // ---------- Compass and map ----------
 const mapC=document.getElementById('minimap'),mapG=mapC.getContext('2d');

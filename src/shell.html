@@ -28,6 +28,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #btns{position:absolute;right:12px;bottom:70px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
 #btns button{background:rgba(246,242,230,.92);color:var(--forest);min-width:96px}
 #toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);background:rgba(10,20,12,.8);padding:8px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;max-width:90vw;text-align:center}
+#fpHands{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#fpHands img{position:absolute;bottom:0;height:min(52vh,40vw);will-change:transform;user-select:none}
+#fpL{left:0;transform-origin:0 100%}#fpR{right:0;transform-origin:100% 100%}
+#hud>*:not(#fpHands){z-index:1}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.7)}
 #joy{position:absolute;left:22px;bottom:70px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.55)}
@@ -181,6 +185,7 @@ button:disabled{opacity:.45;cursor:default}
 <div id="loading"><div><h1>Forager's Notebook</h1><div id="loadbar"><div id="loadfill"></div></div><div id="loadtxt">Loading the forest…</div></div></div>
 <canvas id="c"></canvas>
 <div id="hud" class="hidden">
+  <div id="fpHands"><img id="fpL" src="assets/hands/hand_basket.webp" alt=""><img id="fpR" src="assets/hands/hand_knife.webp" alt=""></div>
   <div class="tl"><div id="dayl">Day 1 · Autumn · Sunny</div><div id="zonel" style="font-weight:400;font-size:14px"></div><div id="timel">08:00</div><div id="clockbar"><div id="clockfill"></div></div></div>
   <div class="tr"><div class="klab">Knowledge</div><div id="score">0</div><div class="coins"><span class="ic coin" style="width:16px;height:16px;border-radius:50%;display:inline-block;background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a52a 60%,#a8701a)"></span><span id="coinsl">0</span></div><div id="streakl">Streak 0</div><div id="bestl" style="font-weight:400;font-size:13px">Best 0</div></div>
   <div id="cross"></div>
