@@ -30,6 +30,34 @@ Every third-party asset is CC0 1.0 (public domain). Attribution is not required,
 | [Hochsal Forest](https://polyhaven.com/a/hochsal_forest) | Poly Haven | Adrian Kubasa | CC0 1.0 | none |
 | [Generic hand, left and right](https://github.com/immersive-web/webxr-input-profiles) | WebXR Input Profiles (npm `@webxr-input-profiles/assets` 1.0.20) | Amazon.com, Inc. and contributors | MIT | posed into a grip in code, skin material replaced |
 
+## Cabin interior
+
+| Asset | Source | By | Licence | Our edits |
+|---|---|---|---|---|
+| [Vintage Day Bed](https://polyhaven.com/a/vintage_day_bed) | Poly Haven | Aron Łyczek | CC0 1.0 | simplified to 100%, textures WebP 1024px |
+| [Wooden Table 02](https://polyhaven.com/a/wooden_table_02) | Poly Haven | Serhii Khromov | CC0 1.0 | simplified to 100%, textures WebP 1024px |
+| [Wooden Table 03](https://polyhaven.com/a/WoodenTable_03) | Poly Haven | Gabriel Radić | CC0 1.0 | simplified to 100%, textures WebP 1024px |
+| [Painted Wooden Chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Poly Haven | Kuutti Siitonen | CC0 1.0 | simplified to 100%, textures WebP 512px |
+| [Wooden Bookshelf Worn](https://polyhaven.com/a/wooden_bookshelf_worn) | Poly Haven | Ulan Cabanilla | CC0 1.0 | simplified to 49%, textures WebP 1024px |
+| [Vintage Oil Lamp](https://polyhaven.com/a/vintage_oil_lamp) | Poly Haven | Monsta3D | CC0 1.0 | simplified to 69%, textures WebP 512px |
+| [Hanging Industrial Lamp](https://polyhaven.com/a/hanging_industrial_lamp) | Poly Haven | Kuutti Siitonen | CC0 1.0 | simplified to 52%, textures WebP 512px |
+| [Brass Pot 02](https://polyhaven.com/a/brass_pot_02) | Poly Haven | Rico Cilliers | CC0 1.0 | simplified to 100%, textures WebP 512px |
+| [Brass Pan 01](https://polyhaven.com/a/brass_pan_01) | Poly Haven | Rico Cilliers | CC0 1.0 | simplified to 100%, textures WebP 512px |
+| [Wicker Basket 01](https://polyhaven.com/a/wicker_basket_01) | Poly Haven | Kuutti Siitonen | CC0 1.0 | simplified to 22%, textures WebP 512px |
+| [Wooden Crate 02](https://polyhaven.com/a/wooden_crate_02) | Poly Haven | James Ray Cock, Jurita Burger | CC0 1.0 | simplified to 97%, textures WebP 512px |
+| [Wooden Axe](https://polyhaven.com/a/wooden_axe) | Poly Haven | Ulan Cabanilla | CC0 1.0 | simplified to 100%, textures WebP 512px |
+| [Handsaw Wood](https://polyhaven.com/a/handsaw_wood) | Poly Haven | Konrad Szałankiewicz | CC0 1.0 | simplified to 100%, textures WebP 512px |
+| [Bench Vice 01](https://polyhaven.com/a/bench_vice_01) | Poly Haven | Yann Kervran, Antanas Kep | CC0 1.0 | simplified to 100%, textures WebP 512px |
+| [Wall Clock](https://polyhaven.com/a/wall_clock) | Poly Haven | PierreB3D | CC0 1.0 | simplified to 100%, textures WebP 512px |
+| [Painted Wooden Cabinet](https://polyhaven.com/a/painted_wooden_cabinet) | Poly Haven | Kirill Sannikov | CC0 1.0 | simplified to 100%, textures WebP 512px |
+| [Wooden Stool 01](https://polyhaven.com/a/wooden_stool_01) | Poly Haven | Kuutti Siitonen | CC0 1.0 | simplified to 46%, textures WebP 512px |
+| [Raw Plank Wall](https://polyhaven.com/a/raw_plank_wall) | Poly Haven | Dimitrios Savva | CC0 1.0 | WebP 1024px |
+| [Wood Floor Worn](https://polyhaven.com/a/wood_floor_worn) | Poly Haven | Dimitrios Savva | CC0 1.0 | WebP 1024px |
+| [Wood Plank Wall](https://polyhaven.com/a/wood_plank_wall) | Poly Haven | Dimitrios Savva | CC0 1.0 | WebP 1024px |
+| [Stacked Stone Wall](https://polyhaven.com/a/stacked_stone_wall) | Poly Haven | Dimitrios Savva | CC0 1.0 | WebP 1024px |
+
+The stove, fridge, dryer, meter, album, rug, door, windows and dishes are made in code.
+
 Made in code (no external assets): all 22 mushroom models and their textures, tree trunks and branches, birch bark, the sky, grass, weather effects and the cabin.
 
 Library: three.js r187 (MIT), loaded from the jsDelivr CDN.

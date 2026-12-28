@@ -2,7 +2,9 @@
 
 A 3D browser game about learning real European forest mushrooms. Walk an open forest, pick mushrooms, inspect them (cap, gills, ring, volva, smell, spore print), and sort them into edible, poisonous or "not sure". Rare finds score more, mildly poisonous mistakes cost points, and a deadly misidentification wipes your score. A journal records every species you have learned, and the mentor Vesna explains what you got wrong.
 
-Every day starts and ends at your cabin on the forest edge. Edible finds go to the pantry, where fresh mushrooms lose value each day. Cook real European dishes in the kitchen (porcini risotto, morels in cream, kulajda, salted saffron milkcaps and more), dry porcini and morels so they keep, and sell at the village market, where prices fall if you flood it and one item is in demand each day. Knowledge and coins are separate: knowledge comes from correct identification, coins from the market.
+Every day starts and ends inside your cabin on the forest edge, a 3D room you walk around in. Edible finds go to the pantry shelves or the fridge, where they lose value each day (half as fast in the cold). Cook real European dishes on the wood stove (porcini risotto, morels in cream, kulajda, salted saffron milkcaps and more), dry mushrooms on a string or in an electric dryer so they keep, look through your photo album, and sell at the village market, where prices fall if you flood it and one item is in demand each day. Knowledge and coins are separate: knowledge comes from correct identification, coins from the market.
+
+The cabin has running costs: electricity (light, fridge, dryer) is billed every 4 days and is cut if a bill stays unpaid, and every cooked dish burns a log of firewood. Coins also buy cabin upgrades: a bigger and colder fridge, a better stove and more pantry shelves, two steps each. Food that does not fit on the shelves stands in a crate on the floor and goes bad twice as fast.
 
 Coins buy gear in four tiers (Basic, Medium, High, Premium): knife, basket, loupe, brush, compass, boots, raincoat and camera. Medium needs 100 knowledge, High needs 400 knowledge and 12 species, and each Premium item has its own challenge and is sold only by a travelling merchant every 7 days. The knife goes dull and is sharpened at the cabin. The knife and basket are visible in first person, and the basket fills as you pick. The camera takes photos that a nature magazine buys.
 
@@ -36,10 +38,12 @@ Every push to `main` runs `.github/workflows/pages.yml`, which builds the game a
 |---|---|
 | `src/` | Game source in numbered files, concatenated in order by `build2.sh` |
 | `src/species.js` | The 22 real species: traits, edibility, look-alikes, rarity |
-| `src/recipes.js` | Market prices, shelf life and the 15 real European recipes |
-| `src/07_cabin.js` | Cabin screen: pantry, kitchen and market |
+| `src/recipes.js` | Market prices, shelf life, the 17 real European recipes, and the electricity and firewood costs |
+| `src/07_cabin.js` | Cabin panels: pantry, stove and market |
 | `src/gear.js` | Gear data: 8 items × 4 tiers, unlock rules, premium challenges, loupe close-ups |
 | `src/08_gear.js` | Gear tab, merchant cart, gear in hand, compass and map, photos |
+| `src/10_home.js` | Electricity, firewood, fridge, drying, cabin upgrades and the photo album |
+| `src/11_room.js` | The walk-in cabin interior: room, furniture, stations, light and window views |
 | `game/assets/` | Processed assets: models (`.glb`, meshopt), HDR skies, WebP textures, leaf atlases, `credits.json` |
 | `pipeline/` | Asset pipeline: `fetch.py` downloads from Poly Haven and ambientCG, `build.mjs` optimises them |
 | `tools/` | Headless Chrome screenshot scripts for visual checks |
@@ -53,7 +57,9 @@ Every push to `main` runs `.github/workflows/pages.yml`, which builds the game a
 cd pipeline
 npm install
 python3 fetch.py        # downloads into pipeline/raw/ and writes provenance.json
-node build.mjs          # writes optimised files into game/assets/
+node build.mjs assets.json raw   # writes optimised files into game/assets/
+# cabin furniture and wall textures:
+python3 fetch.py cabin_candidates.json raw && node build.mjs cabin.json raw
 ```
 
 Details are in [PIPELINE.md](PIPELINE.md).

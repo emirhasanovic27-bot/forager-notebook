@@ -19,13 +19,16 @@ const ATLASES=['leaf_fir','leaf_oak','leaf_oak_autumn','leaf_birch','leaf_birch_
 // falls back to the procedural builder in 05_mushrooms.js.
 const SPECIES_MODELS=['chanterelle','porcini','parasol','false_chanterelle','dapperling','bitter_bolete','devils_bolete','field','yellow_stainer','death_cap','destroying_angel','fly_agaric','morel','false_morel','st_georges','fibrecap','hedgehog','saffron_milkcap','woolly_milkcap','woodtuft','funeral_bell','webcap'];
 const MODELS=['fern_02','shrub_03','nettle_plant','dandelion_01','rock_moss_set_01','rock_moss_set_02','tree_stump_01','tree_stump_02','dead_tree_trunk','dry_branches_medium_01','hand_left','hand_right'];
+// Cabin interior: furniture and wall/floor textures (pipeline/cabin.json)
+const ROOM_MODELS=['vintage_day_bed','wooden_table_02','WoodenTable_03','painted_wooden_chair_01','wooden_bookshelf_worn','vintage_oil_lamp','hanging_industrial_lamp','brass_pot_02','brass_pan_01','wicker_basket_01','wooden_crate_02','wooden_axe','handsaw_wood','bench_vice_01','wall_clock','painted_wooden_cabinet','wooden_stool_01'];
+const ROOM_TEX=['room_wall','room_floor','room_ceil','room_stone'];
 async function loadAll(){
   const jobs=[];
-  loadBar.add(GROUNDS.length*3+BARKS.length*3+ATLASES.length*2+MODELS.length+SPECIES_MODELS.length+1);
+  loadBar.add(GROUNDS.length*3+BARKS.length*3+ROOM_TEX.length*3+ROOM_MODELS.length+ATLASES.length*2+MODELS.length+SPECIES_MODELS.length+1);
   for(const g of GROUNDS){for(const k of['diff','nor','arm'])jobs.push(loadTex(`${g}_${k}`,{srgb:k==='diff'}).then(t=>ASSET.tex[`${g}_${k}`]=t));}
-  for(const b of BARKS){for(const k of['diff','nor','arm'])jobs.push(loadTex(`${b}_${k}`,{srgb:k==='diff'}).then(t=>ASSET.tex[`${b}_${k}`]=t));}
+  for(const b of[...BARKS,...ROOM_TEX]){for(const k of['diff','nor','arm'])jobs.push(loadTex(`${b}_${k}`,{srgb:k==='diff'}).then(t=>ASSET.tex[`${b}_${k}`]=t));}
   for(const a of ATLASES){jobs.push(loadImg(a).then(i=>ASSET.img[a]=i));jobs.push(fetch(`assets/tex/${a}.json`).then(r=>r.json()).then(j=>{ASSET.atlas[a]=j;loadBar.tick(a);}));}
-  for(const m of MODELS)jobs.push(loadModel(m).then(s=>ASSET.models[m]=s));
+  for(const m of[...MODELS,...ROOM_MODELS])jobs.push(loadModel(m).then(s=>ASSET.models[m]=s));
   for(const id of SPECIES_MODELS)jobs.push(loadModel('sp_'+id).then(s=>ASSET.species[id]=s));
   jobs.push(loadHDR('env_sunny').then(t=>ASSET.env.sunny=t));
   await Promise.all(jobs);

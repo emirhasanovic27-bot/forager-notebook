@@ -1,5 +1,5 @@
 // ---- Cabin: pantry, kitchen and market. The cabin is where every day starts and ends. ----
-const CABIN_VIEW={x:6.4,z:1.4,yaw:2.08,pitch:.1};
+// The room itself is in 11_room.js, running costs, fridge, drying and the photo album in 10_home.js.
 let cabinMode='morning',cabinTab='pantry',cabinSky={w:'sunny',tt:.05};
 
 // ---------- Items ----------
@@ -9,23 +9,24 @@ function itemBase(k){return isRaw(k)?RAW[k].price:RECI[k].val;}
 function shelfOf(k){return isRaw(k)?RAW[k].shelf:PRESERVE.has(RECI[k].kind)?Infinity:DISH_SHELF;}
 function shelfIt(it){return shelfOf(it.k)+(isRaw(it.k)?(it.sb||0):0);}
 function freshOf(it){const sh=shelfIt(it);return sh===Infinity?1:Math.max(.4,1-it.age/sh*.6);}
-function daysLeft(it){return shelfIt(it)-it.age;}
+function daysLeft(it){const d=shelfIt(it)-it.age;return d===Infinity?d:Math.ceil(d/ageRate(it)-1e-6);}
 // one item sells better on each day: a village restaurant or a trader is asking for it
 function featured(){let keys=[...Object.keys(RAW).filter(k=>S.known[k]),...RECIPES.filter(recipeUnlocked).map(r=>r.id)];if(!keys.length)keys=Object.keys(RAW);return keys[Math.floor(rng(S.day*31+7)()*keys.length)];}
 const BUYER=['The village restaurant','A trader from the city','The innkeeper','A chef from the coast'];
 function buyerToday(){return BUYER[Math.floor(rng(S.day*53+3)()*BUYER.length)];}
 function priceOf(it){const p=S.mkt[it.k]||0;return Math.max(1,Math.round(itemBase(it.k)*freshOf(it)*(it.q||1)*Math.pow(.88,p)*(featured()===it.k?1.5:1)));}
 // pantry rows: same item and same age stack together
-function pantryGroups(){const m=new Map();for(const it of S.pantry){const key=it.k+'|'+it.age+'|'+(it.q||1)+'|'+(it.sb||0);if(!m.has(key))m.set(key,{k:it.k,age:it.age,q:it.q||1,items:[]});m.get(key).items.push(it);}
+function pantryGroups(){assignFloor();const m=new Map();for(const it of S.pantry){const key=[it.k,it.age,it.q||1,it.sb||0,it.fr?1:it.fl?2:0].join('|');if(!m.has(key))m.set(key,{key,fr:!!it.fr,fl:!!it.fl,k:it.k,age:it.age,q:it.q||1,items:[]});m.get(key).items.push(it);}
   return[...m.values()].sort((a,b)=>(isRaw(b.k)-isRaw(a.k))||itemName(a.k).localeCompare(itemName(b.k))||a.age-b.age);}
 
 // A new morning: everything ages a day, spoiled food goes on the compost, market prices recover.
 function agePantry(){
-  if(S.agedDay>=S.day)return[];
-  const days=S.day-S.agedDay;S.agedDay=S.day;const bad=[];
-  for(const it of S.pantry)it.age+=days;
-  S.pantry=S.pantry.filter(it=>{if(it.age>=shelfIt(it)){bad.push(it.k);return false;}return true;});
-  for(const k in S.mkt){S.mkt[k]*=Math.pow(.45,days);if(S.mkt[k]<.05)delete S.mkt[k];}
+  const bad=[];
+  while(S.agedDay<S.day){S.agedDay++;
+    assignFloor();for(const it of S.pantry)it.age=Math.round((it.age+ageRate(it))*100)/100;
+    S.pantry=S.pantry.filter(it=>{if(it.age>=shelfIt(it)){bad.push(it.k);return false;}return true;});
+    for(const k in S.mkt){S.mkt[k]*=.45;if(S.mkt[k]<.05)delete S.mkt[k];}
+    homeNight(S.agedDay);}
   save();return bad;
 }
 
@@ -50,20 +51,24 @@ function recipePicks(r){
 }
 function haveCount(r,k){if(k==='any')return S.pantry.filter(it=>isRaw(it.k)).length;return S.pantry.filter(it=>it.k===k).length;}
 function cook(id){
-  const r=RECI[id],picks=recipePicks(r);if(!picks)return;
+  const r=RECI[id],picks=recipePicks(r);if(!picks||r.kind==='dried')return;
+  if(needsFire(r)){if(!canFire()){toast('The stove is cold. Buy firewood first.');return;}if(S.ember>0)S.ember--;else{S.wood--;S.ember=homeL('stove').perLog-1;}}
   S.pantry=S.pantry.filter(it=>!picks.includes(it));
-  const q=Math.round(picks.reduce((a,it)=>a+freshOf(it)*(it.q||1),0)/picks.length*100)/100;
+  const q=Math.round(picks.reduce((a,it)=>a+freshOf(it)*(it.q||1),0)/picks.length*(needsFire(r)?1+homeL('stove').bonus:1)*100)/100;
   S.pantry.push({k:id,age:0,q});
-  const first=!S.cooked[id];S.cooked[id]=(S.cooked[id]||0)+1;
-  if(first){S.total+=FIRST_COOK_KNOW;S.best=Math.max(S.best,S.total);}
-  save();sfx('cook');
+  const first=learnDish(id);
+  save();sfx('cook');if(needsFire(r))puffSteam();
   toast(first?`New recipe: ${r.name}. +${FIRST_COOK_KNOW} knowledge.`:`You made ${r.name.toLowerCase()}.`);
   renderCabin();
 }
 
+// returns true the first time a dish or preserve is made
+function learnDish(id){const first=!S.cooked[id];S.cooked[id]=(S.cooked[id]||0)+1;if(first){S.total+=FIRST_COOK_KNOW;S.best=Math.max(S.best,S.total);}return first;}
+function needsFire(r){return r.kind==='plate'||r.kind==='bowl';}
+
 // ---------- Market ----------
 function sell(key,all){
-  const g=pantryGroups().find(g=>g.k+'|'+g.age+'|'+g.q===key);if(!g)return;
+  const g=pantryGroups().find(g=>g.key===key);if(!g)return;
   let got=0;const n=all?g.items.length:1;
   for(let i=0;i<n;i++){const it=g.items[i];got+=priceOf(it);S.pantry.splice(S.pantry.indexOf(it),1);S.mkt[it.k]=(S.mkt[it.k]||0)+1;if(isRaw(it.k))S.st.rawSold=(S.st.rawSold||0)+1;}
   S.coins+=got;S.earned=(S.earned||0)+got;save();sfx('coin');
@@ -129,58 +134,51 @@ function drawDish(g,r,imgs){
 }
 function fillIcons(root){root.querySelectorAll('img[data-icon]').forEach(el=>{iconFor(el.dataset.icon).then(u=>{if(u)el.src=u;});});}
 
-// ---------- Screen ----------
-function enterCabin(mode){
-  cabinMode=mode;state='cabin';
-  if(mode==='morning'){const bad=agePantry();const season=seasonFor(S.day);cabinSky={w:rollWeather(S.day),tt:.03};
-    paintGround(season);paintPlants(season);setTreeSeason(season);setEnv(cabinSky.w==='sunny'?'sunny':'overcast');
-    if(bad.length)setTimeout(()=>toast(`Overnight ${bad.length===1?'one item':bad.length+' items'} went bad and went on the compost.`),600);}
-  else cabinSky={w:day?day.weather:'sunny',tt:.985};
-  Object.assign(player,CABIN_VIEW);showCart();updateFields(player.x,player.z,player.yaw,true);
-  $('hud').classList.add('hidden');$('cabin').classList.remove('hidden');
-  if(!S.pantry.length&&cabinTab!=='pantry')cabinTab='pantry';
-  renderCabin();
-}
-function leaveCabin(){fade(()=>{$('cabin').classList.add('hidden');$('hud').classList.remove('hidden');startDay();});}
+// ---------- Panels: each station in the room opens one ----------
+const PANELS={
+  pantry:{t:'Pantry shelves',body:()=>renderPantry()},fridge:{t:'Fridge',body:()=>renderFridge()},
+  kitchen:{t:'Wood stove',body:()=>renderKitchen()},dry:{t:'Drying corner',body:()=>renderDry()},
+  market:{t:'Village market',body:()=>renderMarket()+renderPhotos()},gear:{t:'Workbench',body:()=>renderGear()},
+  album:{t:'Photo album',body:()=>renderAlbum()},power:{t:'Electricity meter',body:()=>renderPower()},
+};
+function cabinSeason(){return cabinMode==='morning'?seasonFor(S.day):(day?day.season:seasonFor(S.day));}
+function cabinWhen(){return cabinMode==='morning'?`Morning, day ${S.day}`:`Evening, day ${S.day-1}`;}
 function fade(mid){const f=$('fade');f.classList.add('on');setTimeout(()=>{mid();setTimeout(()=>f.classList.remove('on'),120);},450);}
+function openPanel(id){cabinTab=id;state='cabin';$('hud').classList.add('busy');$('cabin').classList.remove('hidden');renderCabin();$('cabBody').scrollTop=0;}
+function closePanel(){if(state!=='cabin')return;$('cabin').classList.add('hidden');$('hud').classList.remove('busy');state='room';}
+// redraw the open panel, and the things standing in the room
 function renderCabin(){
-  const season=cabinMode==='morning'?seasonFor(S.day):(day?day.season:seasonFor(S.day));
-  $('cabTitle').textContent=cabinMode==='morning'?`Morning, day ${S.day}`:`Evening, day ${S.day-1}`;
-  $('cabSub').textContent=`${SEASON_LABEL[season]} · ${cabinMode==='morning'?WLABEL[cabinSky.w].toLowerCase()+' outside':'the stove is warm'}`;
+  const P=PANELS[cabinTab],B=$('cabBody');
+  $('cabTitle').textContent=P.t;$('cabSub').textContent=`${cabinWhen()} · ${SEASON_LABEL[cabinSeason()]}`;
   $('cabCoins').textContent=S.coins;$('cabKnow').textContent=S.total;
-  const nP=S.pantry.length,nC=RECIPES.filter(r=>recipeUnlocked(r)&&recipePicks(r)).length;
-  $('cabTabs').innerHTML=[['pantry','Pantry',nP],['kitchen','Kitchen',nC],['market','Market',0],['gear','Gear',GEAR.filter(g=>{const t=gT(g.id)+1;return t<4&&!tierLock(g.id,t)&&S.coins>=g.tiers[t].price;}).length]].map(([k,l,n])=>`<button data-tab="${k}" class="${cabinTab===k?'on':''}">${l}${n?`<span class="pill">${n}</span>`:''}</button>`).join('');
-  const B=$('cabBody');
-  if(cabinTab==='pantry')B.innerHTML=renderPantry();
-  else if(cabinTab==='kitchen')B.innerHTML=renderKitchen();
-  else if(cabinTab==='gear')B.innerHTML=renderGear();
-  else B.innerHTML=renderMarket()+renderPhotos();
-  fillIcons(B);
-  $('cabGo').textContent=cabinMode==='morning'?'Head into the forest':'Sleep until morning';
-  $('cabVesna').innerHTML=vesnaLine();
+  B.innerHTML=P.body();fillIcons(B);$('cabVesna').innerHTML=vesnaLine();
+  refreshRoom();
 }
 function freshTag(it){const d=daysLeft(it);if(d===Infinity)return'<span class="fr ok">keeps for good</span>';
   return d<=1?'<span class="fr bad">goes bad tomorrow</span>':`<span class="fr ${d<=2?'mid':'ok'}">keeps ${d} more days</span>`;}
 function freshBar(it){const f=freshOf(it);return`<div class="fbar"><i style="width:${Math.round(f*100)}%;background:${f>.8?'#5f9a35':f>.6?'#d9a23a':'#c0562d'}"></i></div>`;}
+function itemCard(g,act){return`<div class="ccard"><img data-icon="${g.k}" alt=""><div class="cc"><b>${esc(itemName(g.k))}</b><small>${isRaw(g.k)?'fresh mushroom':PRESERVE.has(RECI[g.k].kind)?'preserve':'cooked dish'} · ×${g.items.length}</small>${freshBar(g.items[0])}${freshTag(g.items[0])}${g.fl?'<small class="fr bad">in the crate on the floor</small>':''}<small>worth about ${priceOf(g.items[0])} coins each</small>${act||''}</div></div>`;}
+const canChill=g=>shelfOf(g.k)!==Infinity;
 function renderPantry(){
-  const G=pantryGroups();
-  if(!G.length)return`<div class="empty"><b>The pantry is empty.</b><br>Edible mushrooms you sort into the Edible basket, and that Vesna approves, come home with you. Cook them into dishes or sell them at the market.</div>`;
-  return`<div class="cgrid">`+G.map(g=>`<div class="ccard"><img data-icon="${g.k}" alt=""><div class="cc"><b>${esc(itemName(g.k))}</b><small>${isRaw(g.k)?'fresh mushroom':PRESERVE.has(RECI[g.k].kind)?'preserve':'cooked dish'} · ×${g.items.length}</small>${freshBar(g.items[0])}${freshTag(g.items[0])}<small>worth about ${priceOf(g.items[0])} coins each</small></div></div>`).join('')+`</div>`;
+  const G=pantryGroups().filter(g=>!g.fr),inF=S.pantry.filter(it=>it.fr).length,cap=homeL('shelf').slots,n=S.pantry.length-inF;
+  const head=`<div class="khead">Fresh mushrooms and dishes lose value every day on the shelf. The fridge slows that down, and dried or salted mushrooms keep for good.${inF?` <b>${inF} more in the fridge.</b>`:''}</div><div class="owe ${n>cap?'warn':''}"><div><b>Shelf space: ${Math.min(n,cap)} of ${cap}</b><small>${n>cap?`${n-cap} did not fit and stand${n-cap===1?'s':''} in a crate on the floor. Fresh food there goes bad twice as fast.`:'What does not fit goes into a crate on the floor and goes bad faster.'}</small></div></div>`+upCard('shelf');
+  if(!G.length)return head+`<div class="empty"><b>The shelves are empty.</b><br>Edible mushrooms you sort into the Edible basket, and that Vesna approves, come home with you.</div>`;
+  return head+`<div class="cgrid">`+G.map(g=>itemCard(g,canChill(g)?`<button class="sec sm" data-chill="${g.key}" ${inF>=homeL('fridge').slots?'disabled':''}>Put in the fridge</button>`:'')).join('')+`</div>`;
 }
 function ingChips(r){return Object.entries(r.ing).map(([k,n])=>{const have=haveCount(r,k),ok=have>=n;
   const label=k==='any'?'any edible mushroom':isRaw(k)?(S.known[k]?SPI[k].name:'unknown species'):RECI[k].name;
   const img=k==='any'?'':`<img data-icon="${k}" alt="">`;
   return`<span class="ing ${ok?'ok':''}">${img}${n}× ${esc(label)} <em>${Math.min(have,n)}/${n}</em></span>`;}).join('');}
 function renderKitchen(){
-  const R=RECIPES.map(r=>({r,un:recipeUnlocked(r),pk:recipeUnlocked(r)?recipePicks(r):null}));
+  const L=RECIPES.filter(r=>r.kind!=='dried'),R=L.map(r=>({r,un:recipeUnlocked(r),pk:recipeUnlocked(r)?recipePicks(r):null}));
   R.sort((a,b)=>(!!b.pk-!!a.pk)||(b.un-a.un)||(b.r.val-a.r.val));
-  const done=RECIPES.filter(r=>S.cooked[r.id]).length;
-  return`<div class="khead">Recipe book: <b>${done} of ${RECIPES.length}</b> mastered. The first time you make a dish you gain ${FIRST_COOK_KNOW} knowledge. Fresher mushrooms make dishes worth more.</div><div class="rlist">`+
+  const done=L.filter(r=>S.cooked[r.id]).length;
+  return renderWood()+upCard('stove')+`<div class="khead">Recipe book: <b>${done} of ${L.length}</b> mastered. The first time you make a dish you gain ${FIRST_COOK_KNOW} knowledge. Fresher mushrooms make dishes worth more.</div><div class="rlist">`+
   R.map(({r,un,pk})=>{
     if(!un)return`<div class="rcard locked"><div class="ricon lockic">?</div><div class="cc"><b>Unknown recipe</b><small>${esc(r.origin)}</small><small>${esc(lockHint(r))}</small></div></div>`;
-    const est=pk?Math.round(r.val*pk.reduce((a,it)=>a+freshOf(it)*(it.q||1),0)/pk.length):r.val;
-    return`<div class="rcard ${pk?'can':''}"><img class="ricon" data-icon="${r.id}" alt=""><div class="cc"><b>${esc(r.name)}${S.cooked[r.id]?' <span class="star" title="Mastered">★</span>':''}</b><small>${esc(r.origin)}${r.local?` · <i>${esc(r.local)}</i>`:''}${PRESERVE.has(r.kind)?' · keeps for good':''}</small>${r.note?`<small>${esc(r.note)}</small>`:''}<div class="ings">${ingChips(r)}</div></div>
-      <div class="ract"><span class="val">${est}<small> coins</small></span><button class="prim sm" data-cook="${r.id}" ${pk?'':'disabled'}>${PRESERVE.has(r.kind)?'Preserve':'Cook'}</button></div></div>`;}).join('')+`</div>`;
+    const est=pk?Math.round(r.val*(needsFire(r)?1+homeL('stove').bonus:1)*pk.reduce((a,it)=>a+freshOf(it)*(it.q||1),0)/pk.length):r.val;
+    return`<div class="rcard ${pk?'can':''}"><img class="ricon" data-icon="${r.id}" alt=""><div class="cc"><b>${esc(r.name)}${S.cooked[r.id]?' <span class="star" title="Mastered">★</span>':''}</b><small>${esc(r.origin)}${r.local?` · <i>${esc(r.local)}</i>`:''}${PRESERVE.has(r.kind)?' · keeps for good':needsFire(r)?(S.ember>0?' · the fire is still hot':' · burns 1 log'):''}</small>${r.note?`<small>${esc(r.note)}</small>`:''}<div class="ings">${ingChips(r)}</div></div>
+      <div class="ract"><span class="val">${est}<small> coins</small></span><button class="prim sm" data-cook="${r.id}" ${pk&&(!needsFire(r)||canFire())?'':'disabled'}>${PRESERVE.has(r.kind)?'Preserve':'Cook'}</button></div></div>`;}).join('')+`</div>`;
 }
 function renderMarket(){
   const G=pantryGroups(),f=featured();
@@ -189,24 +187,23 @@ function renderMarket(){
   if(!G.length)return feat+earned+`<div class="empty">Nothing to sell yet. Bring edible mushrooms home, or cook them first: dishes sell for more.</div>`;
   return feat+earned+`<div class="mlist">`+G.map(g=>{const it=g.items[0],p=priceOf(it),base=itemBase(g.k),pr=S.mkt[g.k]||0;
     const trend=f===g.k?'<span class="tr up">demand +50%</span>':pr>.5?'<span class="tr dn">price falling</span>':'';
-    const key=g.k+'|'+g.age+'|'+g.q;
-    return`<div class="mrow"><img data-icon="${g.k}" alt=""><div class="cc"><b>${esc(itemName(g.k))} <small>×${g.items.length}</small></b>${freshTag(it)} ${trend}</div><div class="mp">${p}<small> each</small></div>
+    const key=g.key;
+    return`<div class="mrow"><img data-icon="${g.k}" alt=""><div class="cc"><b>${esc(itemName(g.k))} <small>×${g.items.length}${g.fr?' · in the fridge':''}</small></b>${freshTag(it)} ${trend}</div><div class="mp">${p}<small> each</small></div>
       <button class="sec sm" data-sell="${key}">Sell 1</button>${g.items.length>1?`<button class="prim sm" data-sellall="${key}">Sell all</button>`:''}</div>`;}).join('')+`</div>`;
 }
 function vesnaLine(){
-  if(cabinMode==='morning'&&isMerchantDay())return'<b>Vesna:</b> The travelling merchant has parked his cart by the cabin. Look at the Gear tab before he leaves tonight.';
+  if(cabinMode==='morning'&&isMerchantDay())return'<b>Vesna:</b> The travelling merchant has parked his cart by the cabin. Look at the workbench before he leaves tonight.';
   if(cabinMode==='evening'&&isMerchantDay())return'<b>Vesna:</b> The travelling merchant comes tomorrow morning. Save your coins if you have earned his premium gear.';
-  if(S.knifeUses>=gS('knife').life)return'<b>Vesna:</b> Your knife is dull. It tears the stems and damages mushrooms. Sharpen it in the Gear tab.';
+  if(S.knifeUses>=gS('knife').life)return'<b>Vesna:</b> Your knife is dull. It tears the stems and damages mushrooms. Sharpen it at the workbench.';
+  if(S.power.off)return'<b>Vesna:</b> They cut the power. Pay the bill at the meter by the door, or the fridge is just a cupboard.';
   const bad=S.pantry.filter(it=>daysLeft(it)<=1).length;
   if(!S.known||!Object.keys(S.known).length)return'<b>Vesna:</b> Welcome to the cabin. Go into the forest, bring back what you find, and I will check every mushroom with you tonight.';
-  if(cabinMode==='morning'&&bad)return`<b>Vesna:</b> ${bad} item${bad>1?'s':''} in the pantry will not last another night. Cook or sell ${bad>1?'them':'it'} tonight.`;
+  if(cabinMode==='morning'&&bad)return`<b>Vesna:</b> ${bad} item${bad>1?'s':''} in the pantry will not last another night. Cook, dry or sell ${bad>1?'them':'it'} today.`;
   if(cabinMode==='evening'&&S.pantry.some(it=>isRaw(it.k)))return'<b>Vesna:</b> Fresh mushrooms do not keep. Cook what you can, dry the porcini, and sell the rest while it is good.';
   return'<b>Vesna:</b> A good forager knows a few mushrooms very well. Learn one look-alike pair at a time.';
 }
-$('cabTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;cabinTab=b.dataset.tab;sfx('tool');renderCabin();});
-$('cabBody').addEventListener('click',e=>{const c=e.target.closest('[data-cook]'),s=e.target.closest('[data-sell]'),a=e.target.closest('[data-sellall]');
-  if(c)cook(c.dataset.cook);if(s)sell(s.dataset.sell,false);if(a)sell(a.dataset.sellall,true);
-  const b=e.target.closest('[data-buy]'),sh=e.target.closest('[data-sharpen]'),ph=e.target.closest('[data-photo]');
-  if(b)buyGear(b.dataset.buy);if(sh)sharpen();if(ph)sellPhoto(+ph.dataset.photo);});
-$('cabGo').onclick=()=>{if(state==='cabin')leaveCabin();};
+$('cabBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.cook)cook(d.cook);else if(d.sell)sell(d.sell,false);else if(d.sellall)sell(d.sellall,true);
+  else if(d.buy)buyGear(d.buy);else if(d.sharpen)sharpen();else if(d.photo)sellPhoto(+d.photo);else homeAction(d);});
+$('cabGo').onclick=closePanel;
 $('cabJournal').onclick=()=>openJournal(true);
