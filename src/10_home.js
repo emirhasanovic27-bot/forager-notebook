@@ -1,14 +1,28 @@
 // ---- Home: electricity, firewood, fridge, drying and the photo album ----
 let homeNotes=[];// what happened overnight, shown when you wake up
 function powerOn(){return !S.power.off;}
+function homeL(id){return HOME_UP[id].levels[S.home[id]||0];}
+function homeLock(l){const r=TIER_REQ[l];if(S.total<r.know)return`Needs ${r.know} knowledge (you have ${S.total})`;
+  if(r.species&&knownCount()<r.species)return`Needs ${r.species} species in the journal (you have ${knownCount()})`;return null;}
+function buyHome(id){const l=(S.home[id]||0)+1,u=HOME_UP[id].levels[l];if(!u||homeLock(l)||S.coins<u.price)return;
+  S.coins-=u.price;S.home[id]=l;save();sfx('buy');toast(`New in the cabin: ${u.name.toLowerCase()}.`);renderCabin();}
+function upCard(id){const l=S.home[id]||0,U=HOME_UP[id].levels,nx=U[l+1],pips=U.map((_,i)=>`<i class="${i<=l?'on':''}"></i>`).join('');
+  if(!nx)return`<div class="gnext done upc"><div><small class="tn">Fully upgraded</small><b>${esc(U[l].name)}</b><small>${esc(U[l].desc)}</small></div><span class="pips">${pips}</span></div>`;
+  const lock=homeLock(l+1),no=lock||S.coins<nx.price;
+  return`<div class="gnext upc"><div><small class="tn">Upgrade</small><b>${esc(nx.name)}</b><small>${esc(nx.desc)}</small>${lock?`<small class="lock">${esc(lock)}</small>`:''}</div><div style="justify-items:end"><span class="pips">${pips}</span><button class="${no?'sec':'prim'} sm" data-up="${id}" ${no?'disabled':''}>${nx.price} <span class="ic coin"></span></button></div></div>`;}
+// Preserves take shelf space first; the newest fresh food that does not fit goes into the floor crate.
+function assignFloor(){const cap=homeL('shelf').slots,P=S.pantry.filter(it=>!it.fr),keep=it=>shelfOf(it.k)===Infinity;
+  for(const it of S.pantry)delete it.fl;[...P.filter(keep),...P.filter(it=>!keep(it))].slice(cap).forEach(it=>it.fl=true);}
+function ageRate(it){return it.fr?(fridgeCold()?homeL('fridge').rate:1):it.fl?FLOOR_RATE:homeL('shelf').rate;}
+function canFire(){return S.ember>0||S.wood>0;}
 function fridgeCold(){return S.power.fridge&&powerOn();}
-function nightCost(){return POWER.light+(S.power.fridge?POWER.fridge:0)+(S.dryer.length?POWER.dryer:0);}
+function nightCost(){return POWER.light+(S.power.fridge?homeL('fridge').power:0)+(S.dryer.length?POWER.dryer:0);}
 function nextBillDay(){return S.day+(POWER.billEvery-(S.day-1)%POWER.billEvery);}
 const DRY_OF={};for(const r of RECIPES)if(r.kind==='dried')DRY_OF[Object.keys(r.ing)[0]]=r.id;
 
 // One night passes; d is the new morning. Called once per night from agePantry().
 function homeNight(d){
-  const damp=rollWeather(d-1)!=='sunny',done=[],finish=it=>{const id=DRY_OF[it.k];S.pantry.push({k:id,age:0,q:it.q});learnDish(id);done.push(id);};
+  S.ember=0;const damp=rollWeather(d-1)!=='sunny'&&!homeL('stove').warm,done=[],finish=it=>{const id=DRY_OF[it.k];S.pantry.push({k:id,age:0,q:it.q});learnDish(id);done.push(id);};
   if(powerOn()){
     S.power.open+=nightCost();
     S.dryer.forEach(finish);S.dryer=[];}
@@ -26,7 +40,7 @@ function payBill(){const p=S.power,due=p.bill+p.open+(p.off?POWER.reconnect:0);i
 function buyWood(){if(S.coins<WOOD.price||S.wood+WOOD.bundle>WOOD.max)return;S.coins-=WOOD.price;S.wood+=WOOD.bundle;save();sfx('basket');toast(`${WOOD.bundle} logs stacked by the stove.`);renderCabin();}
 function toggleFridge(){S.power.fridge=!S.power.fridge;save();sfx('tool');renderCabin();}
 function moveItems(key,into){const g=pantryGroups().find(g=>g.key===key);if(!g)return;
-  let room=into?FRIDGE_SLOTS-S.pantry.filter(it=>it.fr).length:99;for(const it of g.items){if(room--<=0)break;if(into)it.fr=true;else delete it.fr;}
+  let room=into?homeL('fridge').slots-S.pantry.filter(it=>it.fr).length:99;for(const it of g.items){if(room--<=0)break;if(into)it.fr=true;else delete it.fr;}
   save();sfx('basket');if(into&&!fridgeCold())toast(S.power.off?'The power is off, so the fridge is not cold.':'The fridge is switched off. Turn it on to keep food fresh.');renderCabin();}
 function hang(k,where){
   const list=where==='dryer'?S.dryer:S.rack,max=where==='dryer'?DRYER_SLOTS:RACK_SLOTS;if(list.length>=max||(where==='dryer'&&!powerOn()))return;
@@ -34,27 +48,27 @@ function hang(k,where){
   S.pantry.splice(S.pantry.indexOf(it),1);const e={k,q:Math.round(freshOf(it)*(it.q||1)*100)/100};if(where!=='dryer')e.left=RACK_NIGHTS;
   list.push(e);save();sfx('pick');renderCabin();}
 function homeAction(d){
-  if(d.chill)moveItems(d.chill,true);else if(d.warm)moveItems(d.warm,false);else if(d.pay)payBill();else if(d.wood)buyWood();
+  if(d.up)buyHome(d.up);else if(d.chill)moveItems(d.chill,true);else if(d.warm)moveItems(d.warm,false);else if(d.pay)payBill();else if(d.wood)buyWood();
   else if(d.fridge)toggleFridge();else if(d.hang)hang(d.hang,'rack');else if(d.dryer)hang(d.dryer,'dryer');else if(d.journal)openJournal(true);
 }
 
 // ---------- Panels ----------
 function renderWood(){
   const full=S.wood+WOOD.bundle>WOOD.max;
-  return`<div class="owe ${S.wood?'':'warn'}"><div><b>Firewood: ${S.wood} log${S.wood===1?'':'s'}</b><small>${S.wood?'Each cooked dish burns one. Salting and grinding need no fire.':'The stove is cold. You need a log to cook.'}</small><div class="logs">${Array.from({length:Math.min(WOOD.max,Math.max(S.wood,5))},(_,i)=>`<i class="${i<S.wood?'':'no'}"></i>`).join('')}</div></div>
+  return`<div class="owe ${canFire()?'':'warn'}"><div><b>Firewood: ${S.wood} log${S.wood===1?'':'s'}</b><small>${S.ember>0?'The fire is still hot: the next dish needs no log.':S.wood?(homeL('stove').perLog>1?'One log cooks two dishes on the same day.':'Each cooked dish burns one.')+' Salting and grinding need no fire.':'The stove is cold. You need a log to cook.'}</small><div class="logs">${Array.from({length:Math.min(WOOD.max,Math.max(S.wood,5))},(_,i)=>`<i class="${i<S.wood?'':'no'}"></i>`).join('')}</div></div>
     <button class="sec sm" data-wood="1" ${full||S.coins<WOOD.price?'disabled':''}>${full?'Pile is full':`${WOOD.bundle} logs for ${WOOD.price} coins`}</button></div>`;
 }
 function renderFridge(){
   const G=pantryGroups().filter(g=>g.fr),n=S.pantry.filter(it=>it.fr).length,on=S.power.fridge;
-  return`<div class="owe ${S.power.off?'warn':''}"><div><b>${S.power.off?'No power':on?'Cooling':'Switched off'}</b><small>${S.power.off?'Pay the bill at the meter by the door.':`Food ages half as fast in a cold fridge. It uses ${POWER.fridge} coins of electricity a night.`}</small></div><button class="${on?'sec':'prim'} sm" data-fridge="1">${on?'Switch off':'Switch on'}</button></div>
-  <div class="khead">Space: <b>${n} of ${FRIDGE_SLOTS}</b>. Put things in from the pantry shelves.</div>`+
+  return`<div class="owe ${S.power.off?'warn':''}"><div><b>${S.power.off?'No power':on?'Cooling':'Switched off'}</b><small>${S.power.off?'Pay the bill at the meter by the door.':`Food ages ${homeL('fridge').rate<.5?'four times slower':'half as fast'} in here. It uses ${homeL('fridge').power} coins of electricity a night.`}</small></div><button class="${on?'sec':'prim'} sm" data-fridge="1">${on?'Switch off':'Switch on'}</button></div>
+  ${upCard('fridge')}<div class="khead">Space: <b>${n} of ${homeL('fridge').slots}</b>. Put things in from the pantry shelves.</div>`+
   (G.length?`<div class="cgrid">`+G.map(g=>itemCard(g,`<button class="sec sm" data-warm="${g.key}">Take out</button>`)).join('')+`</div>`:`<div class="empty">The fridge is empty.</div>`);
 }
 function slotRow(list,max,foot){return`<div class="slots">`+Array.from({length:max},(_,i)=>{const it=list[i];return`<div class="slot">${it?`<img data-icon="${it.k}" alt="${esc(itemName(it.k))}">${foot?`<em>${foot(it)}</em>`:''}`:''}</div>`;}).join('')+`</div>`;}
 function renderDry(){
   const nights=it=>(Math.floor(it.left)||'')+(it.left%1?'½':'');
   let h=`<div class="khead">Only some mushrooms dry well. Dried ones never go bad and sell for more. The number on a slot is the dry nights left.</div>
-  <div class="ccard" style="display:block"><b>The string</b> <small>free · ${RACK_NIGHTS} nights in dry weather, twice as long in rain or fog</small>${slotRow(S.rack,RACK_SLOTS,nights)}</div>
+  <div class="ccard" style="display:block"><b>The string</b> <small>free · ${RACK_NIGHTS} nights in ${homeL('stove').warm?'any weather, thanks to the masonry stove':'dry weather, twice as long in rain or fog'}</small>${slotRow(S.rack,RACK_SLOTS,nights)}</div>
   <div class="ccard" style="display:block;margin-top:10px"><b>Electric dryer</b> <small>${powerOn()?`ready next morning · ${POWER.dryer} coins of electricity a batch`:'no power: pay the bill at the meter'}</small>${slotRow(S.dryer,DRYER_SLOTS)}</div><h3 class="msub">Ready to dry</h3>`;
   const ks=Object.keys(DRY_OF).filter(k=>S.pantry.some(it=>it.k===k));
   if(!ks.length){const kn=Object.keys(DRY_OF).filter(k=>S.known[k]).map(k=>SPI[k].name);
@@ -67,7 +81,7 @@ function renderPower(){
   const p=S.power,due=p.bill+p.open+(p.off?POWER.reconnect:0);
   return`<div class="owe ${p.off||p.bill?'warn':''}"><div><small>${p.off?'Power is cut. To reconnect:':p.bill?`Bill to pay before day ${nextBillDay()}${p.open?`, with ${p.open} used since`:''}`:`Used so far. The bill comes on day ${nextBillDay()}`}</small><b class="big">${due} coins</b></div>
     <button class="prim sm" data-pay="1" ${!due||S.coins<due?'disabled':''}>${p.off?'Pay and reconnect':p.bill?'Pay the bill':'Pay early'}</button></div>
-  <table class="usage"><tr><td>Light and meter</td><td>${POWER.light} a night</td></tr><tr><td>Fridge ${p.fridge?'(on)':'(off)'}</td><td>${p.fridge?POWER.fridge:0} a night</td></tr><tr><td>Electric dryer ${S.dryer.length?'(loaded)':'(empty)'}</td><td>${S.dryer.length?POWER.dryer:0} tonight</td></tr>${p.off?`<tr><td>Reconnection</td><td>${POWER.reconnect} once</td></tr>`:''}<tr><td><b>Tonight</b></td><td>${p.off?0:nightCost()} coins</td></tr></table>
+  <table class="usage"><tr><td>Light and meter</td><td>${POWER.light} a night</td></tr><tr><td>Fridge ${p.fridge?'(on)':'(off)'}</td><td>${p.fridge?homeL('fridge').power:0} a night</td></tr><tr><td>Electric dryer ${S.dryer.length?'(loaded)':'(empty)'}</td><td>${S.dryer.length?POWER.dryer:0} tonight</td></tr>${p.off?`<tr><td>Reconnection</td><td>${POWER.reconnect} once</td></tr>`:''}<tr><td><b>Tonight</b></td><td>${p.off?0:nightCost()} coins</td></tr></table>
   <div class="khead" style="margin-top:12px">Bills come every ${POWER.billEvery} days. If one is still unpaid when the next arrives, the power is cut: the fridge gets warm, the dryer stops and you live by the oil lamp.</div>`;
 }
 

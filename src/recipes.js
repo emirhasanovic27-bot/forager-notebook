@@ -31,7 +31,23 @@ const RECI = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 const PRESERVE = new Set(['jar','dried','powder']);
 const DISH_SHELF = 2;
 // Running costs of the cabin. Electricity adds up every night and is billed every few days; the stove burns firewood.
-const POWER = {light:1, fridge:2, dryer:3, billEvery:4, reconnect:5};// coins per night (dryer: per batch)
+const POWER = {light:1, dryer:3, billEvery:4, reconnect:5};// coins per night (dryer: per batch)
 const WOOD = {start:6, bundle:5, price:5, max:20};// logs; a cooked dish burns one
-const FRIDGE_SLOTS = 10, RACK_SLOTS = 6, DRYER_SLOTS = 6, RACK_NIGHTS = 2;
+// Cabin upgrades: level 0 is what you start with. Levels 1 and 2 need the same knowledge as Medium and High gear.
+const HOME_UP = {
+ fridge:{name:'Fridge',levels:[
+  {name:'Small old fridge',price:0,desc:'10 places. Food ages half as fast. 2 coins a night.',slots:10,rate:.5,power:2},
+  {name:'Tall fridge',price:120,desc:'18 places. Food ages half as fast. Still 2 coins a night.',slots:18,rate:.5,power:2},
+  {name:'Large cold fridge',price:380,desc:'26 places. Food ages four times slower. 3 coins a night.',slots:26,rate:.25,power:3}]},
+ stove:{name:'Stove',levels:[
+  {name:'Old iron stove',price:0,desc:'Each cooked dish burns one log.',bonus:0,perLog:1,warm:false},
+  {name:'Enamel range with a warming shelf',price:150,desc:'Even heat: cooked dishes are worth 10% more.',bonus:.1,perLog:1,warm:false},
+  {name:'Tiled masonry stove',price:450,desc:'Cooked dishes are worth 20% more, one log cooks two dishes, and the string dries at full speed in rain and fog.',bonus:.2,perLog:2,warm:true}]},
+ shelf:{name:'Pantry',levels:[
+  {name:'One old bookcase',price:0,desc:'20 places.',slots:20,rate:1},
+  {name:'Second bookcase',price:60,desc:'36 places.',slots:36,rate:1},
+  {name:'Full larder',price:240,desc:'60 places: long wall shelves, and cool stone crocks that make shelf food age 25% slower.',slots:60,rate:.75}]},
+};
+const FLOOR_RATE = 2;// food that does not fit on the shelves stands in a crate and ages twice as fast
+const RACK_SLOTS = 6, DRYER_SLOTS = 6, RACK_NIGHTS = 2;
 const START_COINS = 20, HOSPITAL_BILL = 40, DOCTOR_BILL = 10, FIRST_COOK_KNOW = 15;

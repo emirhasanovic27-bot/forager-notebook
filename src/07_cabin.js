@@ -9,21 +9,21 @@ function itemBase(k){return isRaw(k)?RAW[k].price:RECI[k].val;}
 function shelfOf(k){return isRaw(k)?RAW[k].shelf:PRESERVE.has(RECI[k].kind)?Infinity:DISH_SHELF;}
 function shelfIt(it){return shelfOf(it.k)+(isRaw(it.k)?(it.sb||0):0);}
 function freshOf(it){const sh=shelfIt(it);return sh===Infinity?1:Math.max(.4,1-it.age/sh*.6);}
-function daysLeft(it){const d=shelfIt(it)-it.age;return Math.ceil(it.fr&&fridgeCold()?d*2:d);}// the fridge halves ageing
+function daysLeft(it){const d=shelfIt(it)-it.age;return d===Infinity?d:Math.ceil(d/ageRate(it)-1e-6);}
 // one item sells better on each day: a village restaurant or a trader is asking for it
 function featured(){let keys=[...Object.keys(RAW).filter(k=>S.known[k]),...RECIPES.filter(recipeUnlocked).map(r=>r.id)];if(!keys.length)keys=Object.keys(RAW);return keys[Math.floor(rng(S.day*31+7)()*keys.length)];}
 const BUYER=['The village restaurant','A trader from the city','The innkeeper','A chef from the coast'];
 function buyerToday(){return BUYER[Math.floor(rng(S.day*53+3)()*BUYER.length)];}
 function priceOf(it){const p=S.mkt[it.k]||0;return Math.max(1,Math.round(itemBase(it.k)*freshOf(it)*(it.q||1)*Math.pow(.88,p)*(featured()===it.k?1.5:1)));}
 // pantry rows: same item and same age stack together
-function pantryGroups(){const m=new Map();for(const it of S.pantry){const key=[it.k,it.age,it.q||1,it.sb||0,it.fr?1:0].join('|');if(!m.has(key))m.set(key,{key,fr:!!it.fr,k:it.k,age:it.age,q:it.q||1,items:[]});m.get(key).items.push(it);}
+function pantryGroups(){assignFloor();const m=new Map();for(const it of S.pantry){const key=[it.k,it.age,it.q||1,it.sb||0,it.fr?1:it.fl?2:0].join('|');if(!m.has(key))m.set(key,{key,fr:!!it.fr,fl:!!it.fl,k:it.k,age:it.age,q:it.q||1,items:[]});m.get(key).items.push(it);}
   return[...m.values()].sort((a,b)=>(isRaw(b.k)-isRaw(a.k))||itemName(a.k).localeCompare(itemName(b.k))||a.age-b.age);}
 
 // A new morning: everything ages a day, spoiled food goes on the compost, market prices recover.
 function agePantry(){
   const bad=[];
   while(S.agedDay<S.day){S.agedDay++;
-    const cold=fridgeCold();for(const it of S.pantry)it.age+=it.fr&&cold?.5:1;
+    assignFloor();for(const it of S.pantry)it.age=Math.round((it.age+ageRate(it))*100)/100;
     S.pantry=S.pantry.filter(it=>{if(it.age>=shelfIt(it)){bad.push(it.k);return false;}return true;});
     for(const k in S.mkt){S.mkt[k]*=.45;if(S.mkt[k]<.05)delete S.mkt[k];}
     homeNight(S.agedDay);}
@@ -52,9 +52,9 @@ function recipePicks(r){
 function haveCount(r,k){if(k==='any')return S.pantry.filter(it=>isRaw(it.k)).length;return S.pantry.filter(it=>it.k===k).length;}
 function cook(id){
   const r=RECI[id],picks=recipePicks(r);if(!picks||r.kind==='dried')return;
-  if(needsFire(r)){if(S.wood<1){toast('The stove is cold. Buy firewood first.');return;}S.wood--;}
+  if(needsFire(r)){if(!canFire()){toast('The stove is cold. Buy firewood first.');return;}if(S.ember>0)S.ember--;else{S.wood--;S.ember=homeL('stove').perLog-1;}}
   S.pantry=S.pantry.filter(it=>!picks.includes(it));
-  const q=Math.round(picks.reduce((a,it)=>a+freshOf(it)*(it.q||1),0)/picks.length*100)/100;
+  const q=Math.round(picks.reduce((a,it)=>a+freshOf(it)*(it.q||1),0)/picks.length*(needsFire(r)?1+homeL('stove').bonus:1)*100)/100;
   S.pantry.push({k:id,age:0,q});
   const first=learnDish(id);
   save();sfx('cook');if(needsFire(r))puffSteam();
@@ -157,13 +157,13 @@ function renderCabin(){
 function freshTag(it){const d=daysLeft(it);if(d===Infinity)return'<span class="fr ok">keeps for good</span>';
   return d<=1?'<span class="fr bad">goes bad tomorrow</span>':`<span class="fr ${d<=2?'mid':'ok'}">keeps ${d} more days</span>`;}
 function freshBar(it){const f=freshOf(it);return`<div class="fbar"><i style="width:${Math.round(f*100)}%;background:${f>.8?'#5f9a35':f>.6?'#d9a23a':'#c0562d'}"></i></div>`;}
-function itemCard(g,act){return`<div class="ccard"><img data-icon="${g.k}" alt=""><div class="cc"><b>${esc(itemName(g.k))}</b><small>${isRaw(g.k)?'fresh mushroom':PRESERVE.has(RECI[g.k].kind)?'preserve':'cooked dish'} · ×${g.items.length}</small>${freshBar(g.items[0])}${freshTag(g.items[0])}<small>worth about ${priceOf(g.items[0])} coins each</small>${act||''}</div></div>`;}
+function itemCard(g,act){return`<div class="ccard"><img data-icon="${g.k}" alt=""><div class="cc"><b>${esc(itemName(g.k))}</b><small>${isRaw(g.k)?'fresh mushroom':PRESERVE.has(RECI[g.k].kind)?'preserve':'cooked dish'} · ×${g.items.length}</small>${freshBar(g.items[0])}${freshTag(g.items[0])}${g.fl?'<small class="fr bad">in the crate on the floor</small>':''}<small>worth about ${priceOf(g.items[0])} coins each</small>${act||''}</div></div>`;}
 const canChill=g=>shelfOf(g.k)!==Infinity;
 function renderPantry(){
-  const G=pantryGroups().filter(g=>!g.fr),inF=S.pantry.filter(it=>it.fr).length;
-  const head=`<div class="khead">Fresh mushrooms and dishes lose value every day on the shelf. The fridge slows that down, and dried or salted mushrooms keep for good.${inF?` <b>${inF} more in the fridge.</b>`:''}</div>`;
+  const G=pantryGroups().filter(g=>!g.fr),inF=S.pantry.filter(it=>it.fr).length,cap=homeL('shelf').slots,n=S.pantry.length-inF;
+  const head=`<div class="khead">Fresh mushrooms and dishes lose value every day on the shelf. The fridge slows that down, and dried or salted mushrooms keep for good.${inF?` <b>${inF} more in the fridge.</b>`:''}</div><div class="owe ${n>cap?'warn':''}"><div><b>Shelf space: ${Math.min(n,cap)} of ${cap}</b><small>${n>cap?`${n-cap} did not fit and stand${n-cap===1?'s':''} in a crate on the floor. Fresh food there goes bad twice as fast.`:'What does not fit goes into a crate on the floor and goes bad faster.'}</small></div></div>`+upCard('shelf');
   if(!G.length)return head+`<div class="empty"><b>The shelves are empty.</b><br>Edible mushrooms you sort into the Edible basket, and that Vesna approves, come home with you.</div>`;
-  return head+`<div class="cgrid">`+G.map(g=>itemCard(g,canChill(g)?`<button class="sec sm" data-chill="${g.key}" ${inF>=FRIDGE_SLOTS?'disabled':''}>Put in the fridge</button>`:'')).join('')+`</div>`;
+  return head+`<div class="cgrid">`+G.map(g=>itemCard(g,canChill(g)?`<button class="sec sm" data-chill="${g.key}" ${inF>=homeL('fridge').slots?'disabled':''}>Put in the fridge</button>`:'')).join('')+`</div>`;
 }
 function ingChips(r){return Object.entries(r.ing).map(([k,n])=>{const have=haveCount(r,k),ok=have>=n;
   const label=k==='any'?'any edible mushroom':isRaw(k)?(S.known[k]?SPI[k].name:'unknown species'):RECI[k].name;
@@ -173,12 +173,12 @@ function renderKitchen(){
   const L=RECIPES.filter(r=>r.kind!=='dried'),R=L.map(r=>({r,un:recipeUnlocked(r),pk:recipeUnlocked(r)?recipePicks(r):null}));
   R.sort((a,b)=>(!!b.pk-!!a.pk)||(b.un-a.un)||(b.r.val-a.r.val));
   const done=L.filter(r=>S.cooked[r.id]).length;
-  return renderWood()+`<div class="khead">Recipe book: <b>${done} of ${L.length}</b> mastered. The first time you make a dish you gain ${FIRST_COOK_KNOW} knowledge. Fresher mushrooms make dishes worth more.</div><div class="rlist">`+
+  return renderWood()+upCard('stove')+`<div class="khead">Recipe book: <b>${done} of ${L.length}</b> mastered. The first time you make a dish you gain ${FIRST_COOK_KNOW} knowledge. Fresher mushrooms make dishes worth more.</div><div class="rlist">`+
   R.map(({r,un,pk})=>{
     if(!un)return`<div class="rcard locked"><div class="ricon lockic">?</div><div class="cc"><b>Unknown recipe</b><small>${esc(r.origin)}</small><small>${esc(lockHint(r))}</small></div></div>`;
-    const est=pk?Math.round(r.val*pk.reduce((a,it)=>a+freshOf(it)*(it.q||1),0)/pk.length):r.val;
-    return`<div class="rcard ${pk?'can':''}"><img class="ricon" data-icon="${r.id}" alt=""><div class="cc"><b>${esc(r.name)}${S.cooked[r.id]?' <span class="star" title="Mastered">★</span>':''}</b><small>${esc(r.origin)}${r.local?` · <i>${esc(r.local)}</i>`:''}${PRESERVE.has(r.kind)?' · keeps for good':needsFire(r)?' · burns 1 log':''}</small>${r.note?`<small>${esc(r.note)}</small>`:''}<div class="ings">${ingChips(r)}</div></div>
-      <div class="ract"><span class="val">${est}<small> coins</small></span><button class="prim sm" data-cook="${r.id}" ${pk&&(!needsFire(r)||S.wood>0)?'':'disabled'}>${PRESERVE.has(r.kind)?'Preserve':'Cook'}</button></div></div>`;}).join('')+`</div>`;
+    const est=pk?Math.round(r.val*(needsFire(r)?1+homeL('stove').bonus:1)*pk.reduce((a,it)=>a+freshOf(it)*(it.q||1),0)/pk.length):r.val;
+    return`<div class="rcard ${pk?'can':''}"><img class="ricon" data-icon="${r.id}" alt=""><div class="cc"><b>${esc(r.name)}${S.cooked[r.id]?' <span class="star" title="Mastered">★</span>':''}</b><small>${esc(r.origin)}${r.local?` · <i>${esc(r.local)}</i>`:''}${PRESERVE.has(r.kind)?' · keeps for good':needsFire(r)?(S.ember>0?' · the fire is still hot':' · burns 1 log'):''}</small>${r.note?`<small>${esc(r.note)}</small>`:''}<div class="ings">${ingChips(r)}</div></div>
+      <div class="ract"><span class="val">${est}<small> coins</small></span><button class="prim sm" data-cook="${r.id}" ${pk&&(!needsFire(r)||canFire())?'':'disabled'}>${PRESERVE.has(r.kind)?'Preserve':'Cook'}</button></div></div>`;}).join('')+`</div>`;
 }
 function renderMarket(){
   const G=pantryGroups(),f=featured();

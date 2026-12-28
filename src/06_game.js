@@ -11,7 +11,7 @@ const ZONE_LABEL={conifer:'pine and spruce wood',broadleaf:'oak and beech wood',
 const SAVE_KEY='forager_v1';
 let S;
 // total = knowledge (never spent); coins = money for the market and, later, gear
-function freshSave(){return{total:0,best:0,streak:0,day:1,known:{},history:[],coins:START_COINS,pantry:[],mkt:{},cooked:{},agedDay:1,earned:0,gear:{...GEAR_START},knifeUses:0,st:{},spots:[],photos:[],photoSold:0,power:{open:0,bill:0,off:false,fridge:false},wood:WOOD.start,rack:[],dryer:[]};}
+function freshSave(){return{total:0,best:0,streak:0,day:1,known:{},history:[],coins:START_COINS,pantry:[],mkt:{},cooked:{},agedDay:1,earned:0,gear:{...GEAR_START},knifeUses:0,st:{},spots:[],photos:[],photoSold:0,power:{open:0,bill:0,off:false,fridge:false},wood:WOOD.start,rack:[],dryer:[],home:{fridge:0,stove:0,shelf:0},ember:0};}
 function load(){try{const j=JSON.parse(localStorage.getItem(SAVE_KEY));if(j&&typeof j.total==='number')return Object.assign(freshSave(),j);}catch(e){}return null;}
 function save(){if(typeof checkStars==='function')checkStars();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 S=load()||freshSave();

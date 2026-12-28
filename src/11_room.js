@@ -1,5 +1,6 @@
 // ---- The cabin interior: a room you walk around in. Each thing in it is a station that opens a panel (07, 08, 10). ----
 const ROOM={x:3.6,z:2.9,h:2.4,ridge:3.75,eye:1.6};
+let rHost=null;// group that rAdd puts things into while a piece of furniture is built
 let inRoom=false,station=null,stationKey='',bobR=0,roomFocus=null;
 const roomScene=new THREE.Scene(),R3={};// R3: parts that change with the time of day and the save
 // x,z,y: where it is; prompt: what E does. panel ids live in PANELS (07_cabin.js).
@@ -18,6 +19,8 @@ const STATIONS=[
 // what you cannot walk through: x0,x1,z0,z1
 const SOLID=[[-2.85,-1.65,-2.9,-2.2],[-3.6,-2.85,-1.95,-1.2],[-3.6,-2.7,-1.1,-.1],[-3.6,-2.95,.3,1.6],[-3.6,-2.85,2,2.75],[-2.5,-1,2.3,2.9],[1.25,3.35,1.95,2.9],[2.88,3.6,-.42,.82],[2.35,2.9,-.05,.45],[1.42,2.78,-2.9,-2.28],[.88,1.22,1.58,1.92]];
 
+const SOLID0=SOLID.length;// upgrades add more
+
 // ---------- Building ----------
 // box with texture coordinates in metres, so planks keep their size on every piece
 function mBox(w,h,d,x,y,z){const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);return mUV(g);}
@@ -26,7 +29,8 @@ function mUV(g){const p=g.attributes.position,n=g.attributes.normal,uv=g.attribu
     if(ax>.7)uv.setXY(i,Z,Y);else if(ay>.6)uv.setXY(i,X,Z);else uv.setXY(i,X,Y);}return g;}
 function roomMat(name,size,o={}){const T=ASSET.tex,f=k=>{const t=T[`${name}_${k}`].clone();t.repeat.set(1/size,1/size);t.needsUpdate=true;return t;};
   const arm=f('arm');return new THREE.MeshStandardMaterial({map:f('diff'),normalMap:f('nor'),roughnessMap:arm,roughness:1,metalness:0,...o});}
-function rAdd(geo,mat,x=0,y=0,z=0,ry=0,shadow=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=shadow;m.receiveShadow=true;roomScene.add(m);return m;}
+function rAdd(geo,mat,x=0,y=0,z=0,ry=0,shadow=true){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=shadow;m.receiveShadow=true;(rHost||roomScene).add(m);return m;}
+function rGroup(fn,x=0,y=0,z=0){const g=new THREE.Group(),old=rHost;g.position.set(x,y,z);rHost=g;fn();rHost=old;(old||roomScene).add(g);return g;}
 function rModel(id,x,y,z,ry=0,s=1){const g=ASSET.models[id];g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(s);g.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;}});roomScene.add(g);return g;}
 function rCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return{c,g:c.getContext('2d'),t};}
 // wall pieces around one opening [u0,u1,v0,v1]; axis x or z, at position p
@@ -85,7 +89,8 @@ function buildRoom(){
    rAdd(new THREE.BoxGeometry(2.7,.018,1.8),new THREE.MeshStandardMaterial({map:t,roughness:1}),.1,.009,.15);}
 
   // furniture
-  rModel('wooden_bookshelf_worn',-1.75,0,Z-.3,Math.PI);
+  {const a=rModel('wooden_bookshelf_worn',-1.75,0,Z-.3,Math.PI);R3.case2=a.clone();R3.case2.position.x=-.33;roomScene.add(R3.case2);}
+  buildLarder();
   rModel('vintage_day_bed',2.35,0,Z-.42,Math.PI);
   rModel('wooden_table_02',X-.38,0,.2,-Math.PI/2);
   rModel('painted_wooden_chair_01',2.62,0,.2,Math.PI/2-.25);
@@ -101,7 +106,7 @@ function buildRoom(){
   // clock: hands show morning or evening
   {const c=rModel('wall_clock',0,2.32,-Z+.02,0,.9);for(const n of['wall_clock_hours_hand','wall_clock_minute_hand','wall_clock_second_hand']){const o=c.getObjectByName(n);if(o)o.visible=false;}
    const black=new THREE.MeshBasicMaterial({color:0x15120f});[R3.hourHand,R3.minHand]=[[.062,.011],[.095,.007]].map(([l,w],i)=>rAdd(new THREE.BoxGeometry(w,l,.003).translate(0,l*.42,0),black,0,2.32,-Z+.05+i*.004,0,false));}
-  buildStove(stone);buildFridge();buildDryer();buildMeter();buildDesk();buildBoard();
+  buildStove(stone);R3.fridgeG=rGroup(buildFridge,-ROOM.x+.38,0,2.35);buildDryer();buildMeter();buildDesk();buildBoard();
   // lamps
   R3.lampModel=rModel('hanging_industrial_lamp',.1,ROOM.ridge-.25,.15,0,1);
   R3.bulb=rAdd(new THREE.SphereGeometry(.05,16,12),new THREE.MeshStandardMaterial({color:0x000000,emissive:0xffcf90,emissiveIntensity:0}),.1,ROOM.ridge-1.47,.15,0,false);
@@ -128,10 +133,10 @@ function buildRoom(){
 function buildStove(stone){
   const X=-ROOM.x,z=-.6,{iron,steel}=R3;
   rAdd(BGU.mergeGeometries([mBox(.09,2.2,1.5,X+.045,1.1,z)]),stone);rAdd(mBox(1.15,.06,1.35,X+.6,.03,z),stone);
-  const cast=new THREE.MeshStandardMaterial({color:0x24211f,roughness:.62,metalness:.45,map:null}),x=X+.45;
+  const cast=new THREE.MeshStandardMaterial({color:0x24211f,roughness:.62,metalness:.45}),body=cast.clone(),x=X+.45;R3.stoveBody=body;
   const b=[new THREE.BoxGeometry(.62,.62,.92).translate(x,.47,z),new THREE.BoxGeometry(.7,.045,1).translate(x,.8,z)];
   for(const[dx,dz]of[[-.25,-.4],[.25,-.4],[-.25,.4],[.25,.4]])b.push(new THREE.CylinderGeometry(.03,.022,.12,10).toNonIndexed().translate(x+dx,.11,z+dz));
-  rAdd(BGU.mergeGeometries(b.map(g=>g.index?g.toNonIndexed():g)),cast);
+  rAdd(BGU.mergeGeometries(b.map(g=>g.index?g.toNonIndexed():g)),body);
   const fx=x+.315;// front face
   for(const[dz,dy,h,w]of[[-.21,.52,.36,.36],[.23,.47,.46,.4]]){rAdd(new THREE.BoxGeometry(.025,h,w),new THREE.MeshStandardMaterial({color:0x2f2b28,roughness:.5,metalness:.5}),fx,dy,z+dz);
     const hd=rAdd(new THREE.CylinderGeometry(.009,.009,.13,8),steel,fx+.045,dy+h*.3,z+dz);hd.rotation.x=Math.PI/2;}
@@ -139,6 +144,18 @@ function buildStove(stone){
   R3.glow=new THREE.MeshStandardMaterial({color:0x050200,emissive:0xff5a14,emissiveIntensity:0});
   for(let i=0;i<4;i++)rAdd(new THREE.BoxGeometry(.006,.024,.22),R3.glow,fx+.015,.43+i*.05,z-.21,0,false);
   for(const[dx,dz]of[[.02,-.24],[.02,.24]]){const r=rAdd(new THREE.CylinderGeometry(.15,.15,.012,28),iron,x+dx,.828,z+dz);r.receiveShadow=true;}
+  const brass=new THREE.MeshStandardMaterial({color:0xc9a050,roughness:.28,metalness:.9});
+  // level 1: brass rail and a warming shelf with bowls
+  R3.stove1=rGroup(()=>{const rail=rAdd(new THREE.CylinderGeometry(.012,.012,.98,12),brass,fx+.1,.8,z);rail.rotation.x=Math.PI/2;for(const s of[-.42,.42])rAdd(new THREE.BoxGeometry(.09,.02,.02),brass,fx+.055,.8,z+s);
+    rAdd(new THREE.BoxGeometry(.27,.03,1.02),body,X+.24,1.42,z);for(const s of[-.49,.49]){rAdd(new THREE.BoxGeometry(.025,.62,.025),brass,X+.13,1.12,z+s);const e=rAdd(new THREE.CylinderGeometry(.008,.008,1.0,8),brass,X+.36,1.47,z);e.rotation.x=Math.PI/2;}
+    for(const[dz,c]of[[-.36,0xe9e1cc],[.2,0x9c4a32],[.36,0x3f6a72]])rAdd(new THREE.CylinderGeometry(.075,.045,.07,24),new THREE.MeshStandardMaterial({color:c,roughness:.3}),X+.24,1.47,z+dz);});
+  // level 2: tiled masonry around the range
+  R3.stove2=rGroup(()=>{const t=canvasTex('stovetile',512,512,(g,w)=>{const r=rng(12),n=4,s=w/n;g.fillStyle='#b9ae98';g.fillRect(0,0,w,w);for(let i=0;i<n;i++)for(let j=0;j<n;j++){const x0=i*s+4,y0=j*s+4,q=s-8,v=r()*14|0;g.fillStyle=`rgb(${236-v},${230-v},${212-v})`;g.fillRect(x0,y0,q,q);
+      g.save();g.translate(x0+q/2,y0+q/2);g.strokeStyle=g.fillStyle='#2f5a86';g.lineWidth=4;for(let k=0;k<4;k++){g.rotate(Math.PI/2);g.beginPath();g.ellipse(0,-24,9,20,0,0,7);g.fill();g.beginPath();g.arc(q/2-4,q/2-4,20,Math.PI,Math.PI*1.5);g.stroke();}g.fillStyle='#c98a34';g.beginPath();g.arc(0,0,9,0,7);g.fill();g.restore();
+      const hl=g.createLinearGradient(x0,y0,x0+q,y0+q);hl.addColorStop(0,'rgba(255,255,255,.28)');hl.addColorStop(.4,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(0,0,0,.1)');g.fillStyle=hl;g.fillRect(x0,y0,q,q);}});
+    const tile=new THREE.MeshStandardMaterial({map:t.clone(),roughness:.22});tile.map.repeat.set(1.6,1.6);tile.map.needsUpdate=true;
+    rAdd(BGU.mergeGeometries([mBox(.66,.94,.14,X+.42,.47,z-.58),mBox(.66,.94,.14,X+.42,.47,z+.58),mBox(.07,.72,1.3,X+.125,1.1,z)]),tile);
+    rAdd(BGU.mergeGeometries([mBox(.72,.05,.19,X+.43,.965,z-.585),mBox(.72,.05,.19,X+.43,.965,z+.585),mBox(.2,.06,1.42,X+.18,1.75,z)]),R3.beam);});
   // flue: up and out through the roof
   rAdd(new THREE.CylinderGeometry(.075,.075,2.4,18),cast,x-.17,2,z);rAdd(new THREE.CylinderGeometry(.095,.095,.05,18),steel,x-.17,1.35,z);
   rModel('brass_pot_02',x+.02,.834,z-.24,.5);rModel('brass_pan_01',x+.02,.834,z+.24,Math.PI/2+.7);
@@ -152,7 +169,7 @@ function buildStove(stone){
   let n=0;for(let row=0;row<4;row++)for(let i=0;i<5&&n<WOOD.max;i++,n++){const m=rAdd(lg,[bark,endM,endM],X+.4+(n*7%5-2)*.008,.125+row*.1,-1.55+(i-2)*.115+(row%2)*.02);m.rotation.x=n*1.7;R3.logs.push(m);}
 }
 function buildFridge(){
-  const X=-ROOM.x+.38,z=2.35,cream=new THREE.MeshStandardMaterial({color:0xcfe0d2,roughness:.28,metalness:.05}),inner=new THREE.MeshStandardMaterial({color:0xf2f4f2,roughness:.5});
+  const X=0,z=0,cream=new THREE.MeshStandardMaterial({color:0xcfe0d2,roughness:.28,metalness:.05}),inner=new THREE.MeshStandardMaterial({color:0xf2f4f2,roughness:.5});
   const slab=(w,h,d,r)=>{const s=new THREE.Shape(),a=w/2-r,b=h/2-r;s.absarc(a,b,r,0,Math.PI/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);s.absarc(a,-b,r,Math.PI*1.5,Math.PI*2);
     const g=new THREE.ExtrudeGeometry(s,{depth:d-.03,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,bevelSegments:3,curveSegments:8});g.translate(0,0,-(d-.03)/2);g.rotateY(Math.PI/2);return g;};
   // body is an open box: back, sides, top, bottom
@@ -161,9 +178,22 @@ function buildFridge(){
   rAdd(new THREE.BoxGeometry(.01,1.3,.54).translate(X-.24,.82,z),inner);
   for(const dz of[-.24,.24])rAdd(new THREE.CylinderGeometry(.025,.02,.09,10),R3.iron,X+.2,.045,z+dz);
   const door=new THREE.Group();door.position.set(X+.29,.8,z+.3);const d=new THREE.Mesh(slab(.62,1.42,.07,.06),cream);d.position.set(0,0,-.3);d.castShadow=d.receiveShadow=true;
-  const hd=new THREE.Mesh(new THREE.CapsuleGeometry(.013,.26,4,10),R3.steel);hd.position.set(.06,.12,-.53);const badge=new THREE.Mesh(new THREE.BoxGeometry(.008,.03,.16),R3.steel);badge.position.set(.038,.52,-.3);door.add(d,hd,badge);roomScene.add(door);R3.fridgeDoor=door;
-  R3.fridgeL=new THREE.PointLight(0xe8f4ff,0,1.6,1.5);R3.fridgeL.position.set(X+.15,1.35,z);roomScene.add(R3.fridgeL);R3.fridgePos=[X,z];
+  const hd=new THREE.Mesh(new THREE.CapsuleGeometry(.013,.26,4,10),R3.steel);hd.position.set(.06,.12,-.53);const badge=new THREE.Mesh(new THREE.BoxGeometry(.008,.03,.16),R3.steel);badge.position.set(.038,.52,-.3);door.add(d,hd,badge);rHost.add(door);R3.fridgeSkin=cream;R3.fridgeDoor=door;
+  R3.fridgeL=new THREE.PointLight(0xe8f4ff,0,1.6,1.5);R3.fridgeL.position.set(X+.15,1.35,z);rHost.add(R3.fridgeL);
 }
+function buildLarder(){// level 2 of the pantry: two long wall shelves over the bed with stone crocks
+  const z=ROOM.z;R3.larder=rGroup(()=>{const g=[];for(const y of[1.46,1.86]){g.push(mBox(2.05,.035,.27,2.35,y,z-.14));for(const x of[1.5,2.35,3.2])g.push(mBox(.04,.16,.2,x,y-.095,z-.11),mBox(.04,.03,.24,x,y-.03,z-.13));}rAdd(BGU.mergeGeometries(g),R3.beam);
+    const crock=new THREE.MeshStandardMaterial({color:0xb9a88c,roughness:.45}),band=new THREE.MeshStandardMaterial({color:0x3f5f80,roughness:.45});
+    for(const[x,s]of[[1.5,1],[1.74,.8]]){rAdd(new THREE.CylinderGeometry(.09*s,.08*s,.2*s,24),crock,x,1.88+.1*s,z-.14);rAdd(new THREE.CylinderGeometry(.0905*s,.089*s,.025*s,24),band,x,1.88+.14*s,z-.14);rAdd(new THREE.CylinderGeometry(.095*s,.095*s,.02*s,24),crock,x,1.88+.21*s,z-.14);}});
+  // the crate for what does not fit
+  R3.crate=rGroup(()=>{const g=[mBox(.56,.02,.4,0,.03,0)];for(let i=0;i<3;i++){const y=.07+i*.085;g.push(mBox(.56,.065,.018,0,y,-.2),mBox(.56,.065,.018,0,y,.2),mBox(.018,.065,.4,-.28,y,0),mBox(.018,.065,.4,.28,y,0));}rAdd(BGU.mergeGeometries(g),roomMat('room_wall',1.2,{color:0xd8b890}));},.8,0,z-.3);
+}
+// show the furniture that matches the levels you own
+function fitRoom(){const h=S.home,f=h.fridge||0,s=h.stove||0,p=h.shelf||0,over=S.pantry.filter(it=>it.fl).length;
+  R3.case2.visible=p>=1;R3.larder.visible=p>=2;R3.crate.visible=over>0;R3.stove1.visible=s>=1;R3.stove2.visible=s>=2;
+  R3.stoveBody.color.set([0x24211f,0x2b4a3c,0x2b4a3c][s]);R3.stoveBody.metalness=s?.15:.45;R3.stoveBody.roughness=s?.25:.62;
+  R3.fridgeG.scale.set(1,[1,1.2,1.25][f],[1,1,1.24][f]);R3.fridgeSkin.color.set([0xcfe0d2,0xb8443a,0x35566e][f]);
+  SOLID.length=SOLID0;if(p>=1)SOLID.push([-1.08,.42,2.3,2.9]);if(over)SOLID.push([.5,1.1,2.38,2.9]);if(f===2)SOLID.push([-3.6,-2.85,1.94,2.76]);}
 function buildDryer(){// a stack of round trays with a fan base, on the kitchen cabinet, and the string above it
   const x=-ROOM.x+.35,z=.6,y=1.18,cream=new THREE.MeshStandardMaterial({color:0xe9e2d0,roughness:.45}),tray=new THREE.MeshStandardMaterial({color:0xd8cfb8,roughness:.4,transparent:true,opacity:.82});
   rAdd(new THREE.CylinderGeometry(.17,.18,.09,32),cream,x,y+.045,z);for(let i=0;i<4;i++){rAdd(new THREE.CylinderGeometry(.165,.165,.04,32),tray,x,y+.115+i*.047,z);rAdd(new THREE.TorusGeometry(.166,.005,6,36).rotateX(Math.PI/2),cream,x,y+.137+i*.047,z,0,false);}
@@ -213,13 +243,17 @@ function itemMesh(k,i,size){if(!isRaw(k))return dishMesh(k);const m=buildMushroo
 let roomSig='';
 function refreshRoom(){
   if(!inRoom)return;
-  const sig=JSON.stringify([S.pantry.map(i=>[i.k,!!i.fr]),S.rack,S.dryer,S.wood,S.power,S.day,cabinMode,S.known,S.mkt,albumList().map(a=>[a[0],a[1].st,a[1].day])]);if(sig===roomSig)return;roomSig=sig;
-  const G=R3.items;G.clear();const r=rng(S.day*3+5);
+  assignFloor();const sig=JSON.stringify([S.home,S.pantry.map(i=>[i.k,!!i.fr,!!i.fl]),S.rack,S.dryer,S.wood,S.power,S.day,cabinMode,S.known,S.mkt,albumList().map(a=>[a[0],a[1].st,a[1].day])]);if(sig===roomSig)return;roomSig=sig;
+  fitRoom();const G=R3.items;G.clear();const r=rng(S.day*3+5);
   // pantry shelves, bottom boards hold preserves: 4 boards x 8 places
-  const Y=[1.277,.96,1.663,.672,.392],shelf=S.pantry.filter(it=>!it.fr).sort((a,b)=>isRaw(b.k)-isRaw(a.k)||(a.k<b.k?-1:1));
-  shelf.slice(0,40).forEach((it,i)=>{const m=itemMesh(it.k,i,.13);m.position.set(-2.32+(i%8)*.163,Y[i>>3],ROOM.z-.36+(i%2)*.1);m.rotation.y=r()*6;G.add(m);});
+  const Y=[1.277,.96,1.663,.672,.392],shelf=S.pantry.filter(it=>!it.fr&&!it.fl).sort((a,b)=>isRaw(b.k)-isRaw(a.k)||(a.k<b.k?-1:1));
+  // fill both bookcases evenly, then the wall shelves; with a full larder preserves go on the wall
+  const lv=S.home.shelf||0,spots=[];for(const y of Y)for(const x0 of lv?[-2.32,-.9]:[-2.32])for(let i=0;i<8;i++)spots.push([x0+i*.163,y,ROOM.z-.36+(i%2)*.1]);
+  const wall=[];if(lv>1)for(const y of[1.478,1.878])for(let i=0;i<11;i++){const x=1.5+i*.17;if(y>1.6&&i<3)continue;wall.push([x,y,ROOM.z-.15]);}
+  shelf.forEach((it,i)=>{const p=(wall.length&&!isRaw(it.k)?wall.shift():spots.shift())||wall.shift();if(!p)return;const m=itemMesh(it.k,i,.13);m.position.set(...p);m.rotation.y=r()*6;G.add(m);});
   // fridge
-  S.pantry.filter(it=>it.fr).slice(0,FRIDGE_SLOTS).forEach((it,i)=>{const m=itemMesh(it.k,i+50,.11),[x,z]=R3.fridgePos;m.position.set(x+.06-(i%2)*.1,[1.146,.826,.506][Math.floor(i/4)],z-.2+(i%4)*.135);G.add(m);});
+  {const F=R3.fridgeG,g=F.position,s=F.scale;S.pantry.filter(it=>it.fr).slice(0,30).forEach((it,i)=>{const m=itemMesh(it.k,i+50,.1);m.position.set(g.x+.1-(i%10>4?.17:0),[1.146,.826,.506][Math.floor(i/10)]*s.y,g.z+(-.21+(i%5)*.105)*s.z);G.add(m);});}
+  S.pantry.filter(it=>it.fl).slice(0,12).forEach((it,i)=>{const m=itemMesh(it.k,i+160,.12);m.position.set(.8-.19+(i%4)*.125,.05+(i>7?.07:0),ROOM.z-.43+(Math.floor(i/4)%2)*.2);m.rotation.set((i%3-1)*.4,i*2.1,(i%2-.5)*.5);G.add(m);});
   // string: mushrooms hang cap down, and shrink and darken as they dry
   S.rack.forEach((it,i)=>{const p=R3.rope.getPoint((i+1)/(RACK_SLOTS+1)),m=itemMesh(it.k,i+80,.13+.07*it.left/RACK_NIGHTS),s=new THREE.Mesh(new THREE.CylinderGeometry(.002,.002,.1,4),R3.beam);s.position.set(p.x,p.y-.05,p.z);m.rotation.set(Math.PI,i*1.4,0);m.position.set(p.x,p.y-.08,p.z);G.add(s,m);});
   // something of today's catch in the market basket and on the cutting board
