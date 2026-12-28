@@ -127,18 +127,19 @@ function buildPost(){
 // Atmosphere state shared by fog (low tier) and the post pass
 const ATM={fogCol:new THREE.Color(),sunCol:new THREE.Color(),density:.01,falloff:.08,rays:.5};
 const _v=new THREE.Vector3(),STATS={};window.__stats=STATS;
-function renderFrame(t){
-  skyU.time.value=t;sky.position.copy(camera.position);
+// scn: the forest by default, or the cabin interior, which has no fog, sky or light shafts
+function renderFrame(t,scn=scene){
+  const indoor=scn!==scene;skyU.time.value=t;sky.position.copy(camera.position);
   if(!post){
-    scene.fog=scene.fog||new THREE.FogExp2(0xffffff,.01);scene.fog.color.copy(ATM.fogCol);scene.fog.density=ATM.density*.9;
-    renderer.setRenderTarget(null);renderer.render(scene,camera);return;}
+    if(!indoor){scene.fog=scene.fog||new THREE.FogExp2(0xffffff,.01);scene.fog.color.copy(ATM.fogCol);scene.fog.density=ATM.density*.9;}
+    renderer.setRenderTarget(null);renderer.render(scn,camera);return;}
   scene.fog=null;
-  renderer.setRenderTarget(post.sceneRT);renderer.render(scene,camera);STATS.calls=renderer.info.render.calls;STATS.tris=renderer.info.render.triangles;renderer.setRenderTarget(null);
+  renderer.setRenderTarget(post.sceneRT);renderer.render(scn,camera);STATS.calls=renderer.info.render.calls;STATS.tris=renderer.info.render.triangles;renderer.setRenderTarget(null);
   const u=post.atmo.uniforms;camera.updateMatrixWorld();
   u.projInv.value.copy(camera.projectionMatrixInverse);u.camWorld.value.copy(camera.matrixWorld);u.camPos.value.copy(camera.position);
-  u.fogCol.value.copy(ATM.fogCol);u.sunCol.value.copy(ATM.sunCol);u.density.value=ATM.density;u.falloff.value=ATM.falloff;u.time.value=t;
+  u.fogCol.value.copy(ATM.fogCol);u.sunCol.value.copy(ATM.sunCol);u.density.value=indoor?0:ATM.density;u.falloff.value=ATM.falloff;u.time.value=t;
   _v.copy(camera.position).addScaledVector(sunDir,500).project(camera);
-  u.sunUV.value.set(_v.x*.5+.5,_v.y*.5+.5);camera.getWorldDirection(_v);u.sunFront.value=Math.max(0,_v.dot(sunDir))**2;u.rays.value=ATM.rays;
+  u.sunUV.value.set(_v.x*.5+.5,_v.y*.5+.5);camera.getWorldDirection(_v);u.sunFront.value=Math.max(0,_v.dot(sunDir))**2;u.rays.value=indoor?0:ATM.rays;
   if(post.dof){post.dof.uniforms.near.value=camera.near;post.dof.uniforms.far.value=camera.far;}
   post.composer.render();
 }

@@ -72,7 +72,7 @@ function buildCart(){
   cart.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true;});
   cart.position.set(4.9,heightAt(4.9,8.2),8.2);cart.rotation.y=-1.1;scene.add(cart);cart.visible=false;
 }
-function showCart(){if(cart)cart.visible=isMerchantDay()&&state==='cabin'&&cabinMode==='morning';}
+function showCart(){if(cart)cart.visible=isMerchantDay()&&inRoom&&cabinMode==='morning';}
 
 // ---------- Gear in hand (first person) ----------
 const hands=new THREE.Group();let handBasket=null,handKnife=null,basketFill=null;
@@ -202,7 +202,7 @@ function takePhoto(){
   if(!nearest){toast('Get close to a mushroom to photograph it.');return;}
   const f=nearest;if(f.photo){toast('You already photographed this one.');return;}
   const st=photoGrade(f);f.photo=true;day.time=Math.min(DAY_END,day.time+1);
-  S.photos.push({id:f.sp.id,st,t:gT('camera'),day:S.day});save();
+  S.photos.push({id:f.sp.id,st,t:gT('camera'),day:S.day});save();keepPhoto(f,st);
   const fl=$('flash');fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go');sfx('shutter');
   toast(`Photo taken: ${'★'.repeat(st)}${'☆'.repeat(3-st)}. ${st<3?'Closer, and facing it, gives a better photo.':'A fine shot.'}`);
 }

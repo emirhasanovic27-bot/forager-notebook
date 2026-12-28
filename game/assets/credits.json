@@ -1,5 +1,238 @@
 [
  {
+  "name": "Vintage Day Bed",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/vintage_day_bed",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Aron Łyczek"
+  ],
+  "file": "assets/models/vintage_day_bed.glb",
+  "edits": "simplified to 100%, textures WebP 1024px"
+ },
+ {
+  "name": "Wooden Table 02",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wooden_table_02",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Serhii Khromov"
+  ],
+  "file": "assets/models/wooden_table_02.glb",
+  "edits": "simplified to 100%, textures WebP 1024px"
+ },
+ {
+  "name": "Wooden Table 03",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/WoodenTable_03",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Gabriel Radić"
+  ],
+  "file": "assets/models/WoodenTable_03.glb",
+  "edits": "simplified to 100%, textures WebP 1024px"
+ },
+ {
+  "name": "Painted Wooden Chair 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/painted_wooden_chair_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "file": "assets/models/painted_wooden_chair_01.glb",
+  "edits": "simplified to 100%, textures WebP 512px"
+ },
+ {
+  "name": "Wooden Bookshelf Worn",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wooden_bookshelf_worn",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "file": "assets/models/wooden_bookshelf_worn.glb",
+  "edits": "simplified to 49%, textures WebP 1024px"
+ },
+ {
+  "name": "Vintage Oil Lamp",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/vintage_oil_lamp",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Monsta3D"
+  ],
+  "file": "assets/models/vintage_oil_lamp.glb",
+  "edits": "simplified to 69%, textures WebP 512px"
+ },
+ {
+  "name": "Hanging Industrial Lamp",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/hanging_industrial_lamp",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "file": "assets/models/hanging_industrial_lamp.glb",
+  "edits": "simplified to 52%, textures WebP 512px"
+ },
+ {
+  "name": "Brass Pot 02",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/brass_pot_02",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "file": "assets/models/brass_pot_02.glb",
+  "edits": "simplified to 100%, textures WebP 512px"
+ },
+ {
+  "name": "Brass Pan 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/brass_pan_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Rico Cilliers"
+  ],
+  "file": "assets/models/brass_pan_01.glb",
+  "edits": "simplified to 100%, textures WebP 512px"
+ },
+ {
+  "name": "Wicker Basket 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wicker_basket_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "file": "assets/models/wicker_basket_01.glb",
+  "edits": "simplified to 22%, textures WebP 512px"
+ },
+ {
+  "name": "Wooden Crate 02",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wooden_crate_02",
+  "licence": "CC0 1.0",
+  "authors": [
+   "James Ray Cock",
+   "Jurita Burger"
+  ],
+  "file": "assets/models/wooden_crate_02.glb",
+  "edits": "simplified to 97%, textures WebP 512px"
+ },
+ {
+  "name": "Wooden Axe",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wooden_axe",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Ulan Cabanilla"
+  ],
+  "file": "assets/models/wooden_axe.glb",
+  "edits": "simplified to 100%, textures WebP 512px"
+ },
+ {
+  "name": "Handsaw Wood",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/handsaw_wood",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Konrad Szałankiewicz"
+  ],
+  "file": "assets/models/handsaw_wood.glb",
+  "edits": "simplified to 100%, textures WebP 512px"
+ },
+ {
+  "name": "Bench Vice 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/bench_vice_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Yann Kervran",
+   "Antanas Kep"
+  ],
+  "file": "assets/models/bench_vice_01.glb",
+  "edits": "simplified to 100%, textures WebP 512px"
+ },
+ {
+  "name": "Wall Clock",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wall_clock",
+  "licence": "CC0 1.0",
+  "authors": [
+   "PierreB3D"
+  ],
+  "file": "assets/models/wall_clock.glb",
+  "edits": "simplified to 100%, textures WebP 512px"
+ },
+ {
+  "name": "Painted Wooden Cabinet",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/painted_wooden_cabinet",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Kirill Sannikov"
+  ],
+  "file": "assets/models/painted_wooden_cabinet.glb",
+  "edits": "simplified to 100%, textures WebP 512px"
+ },
+ {
+  "name": "Wooden Stool 01",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wooden_stool_01",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Kuutti Siitonen"
+  ],
+  "file": "assets/models/wooden_stool_01.glb",
+  "edits": "simplified to 46%, textures WebP 512px"
+ },
+ {
+  "name": "Raw Plank Wall",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/raw_plank_wall",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "file": "assets/tex/room_wall_*.webp",
+  "edits": "WebP 1024px"
+ },
+ {
+  "name": "Wood Floor Worn",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wood_floor_worn",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "file": "assets/tex/room_floor_*.webp",
+  "edits": "WebP 1024px"
+ },
+ {
+  "name": "Wood Plank Wall",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/wood_plank_wall",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "file": "assets/tex/room_ceil_*.webp",
+  "edits": "WebP 1024px"
+ },
+ {
+  "name": "Stacked Stone Wall",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/stacked_stone_wall",
+  "licence": "CC0 1.0",
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "file": "assets/tex/room_stone_*.webp",
+  "edits": "WebP 1024px"
+ },
+ {
   "name": "Fern 02",
   "source": "Poly Haven",
   "page": "https://polyhaven.com/a/fern_02",

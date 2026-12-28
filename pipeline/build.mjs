@@ -84,9 +84,10 @@ for (const h of M.hdris) {
   fs.copyFileSync(path.join(raw, h.id, src), path.join(OUT, 'env', h.as + '.hdr'));
   credits.push({ ...pick(prov(h.id)), file: `assets/env/${h.as}.hdr`, edits: 'none' });
 }
-{ // keep the species-model entries that refmodel.mjs added
+{ // keep entries this manifest does not produce (species models, hands, the other manifest)
   const f = path.join(OUT, 'credits.json'), old = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
-  credits.push(...old.filter(c => c.file?.startsWith('assets/models/sp_')));
+  const made = new Set(credits.map(c => c.file));
+  credits.push(...old.filter(c => !made.has(c.file)));
   fs.writeFileSync(f, JSON.stringify(credits, null, 1)); }
 console.log('credits', credits.length);
 

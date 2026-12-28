@@ -1,0 +1,130 @@
+{
+ "assets": [
+  {
+   "id": "vintage_day_bed",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "wooden_table_02",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "WoodenTable_03",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "painted_wooden_chair_01",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "wooden_bookshelf_worn",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "vintage_oil_lamp",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "hanging_industrial_lamp",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "brass_pot_02",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "brass_pan_01",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "wicker_basket_01",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "wooden_crate_02",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "wooden_axe",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "handsaw_wood",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "bench_vice_01",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "wall_clock",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "painted_wooden_cabinet",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "wooden_stool_01",
+   "source": "polyhaven",
+   "kind": "model",
+   "res": "1k"
+  },
+  {
+   "id": "raw_plank_wall",
+   "source": "polyhaven",
+   "kind": "texture",
+   "res": "1k"
+  },
+  {
+   "id": "wood_floor_worn",
+   "source": "polyhaven",
+   "kind": "texture",
+   "res": "1k"
+  },
+  {
+   "id": "wood_plank_wall",
+   "source": "polyhaven",
+   "kind": "texture",
+   "res": "1k"
+  },
+  {
+   "id": "stacked_stone_wall",
+   "source": "polyhaven",
+   "kind": "texture",
+   "res": "1k"
+  }
+ ]
+}

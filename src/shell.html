@@ -123,7 +123,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px
 /* Cabin */
 #cabin{position:fixed;inset:0;z-index:9;pointer-events:none}
 #cabin .cpanel{pointer-events:auto;position:absolute;right:16px;top:16px;bottom:16px;width:min(560px,calc(100vw - 32px));display:flex;flex-direction:column;background:var(--paper);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:hidden;user-select:text}
-#cabin .chead{background:linear-gradient(160deg,#3a2a1c,#5a3e28);color:var(--paper);padding:14px 18px 0;position:relative}
+#cabin .chead{background:linear-gradient(160deg,#3a2a1c,#5a3e28);color:var(--paper);padding:14px 18px 14px;position:relative}
 #cabin .chead:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 22px);pointer-events:none}
 #cabin h2{font-size:26px}
 #cabSub{opacity:.8;font-size:14px}
@@ -132,9 +132,6 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px
 .chip .ic{width:18px;height:18px;border-radius:50%;display:inline-block}
 .ic.coin{background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a52a 60%,#a8701a)}
 .ic.know{background:radial-gradient(circle at 35% 35%,#d8f0c0,#6aa040 60%,#3a6a24)}
-#cabTabs{display:flex;gap:4px;margin-top:12px;position:relative;z-index:1}
-#cabTabs button{background:transparent;color:rgba(246,242,230,.75);border-radius:12px 12px 0 0;padding:8px 16px}
-#cabTabs button.on{background:var(--paper);color:var(--forest)}
 .pill{display:inline-block;margin-left:6px;background:var(--acc);color:#2a1a05;border-radius:999px;padding:0 7px;font-size:12px}
 #cabBody{flex:1;overflow:auto;padding:14px 16px;touch-action:pan-y}
 .cfoot{padding:12px 16px;border-top:1px solid #e2dccb;display:grid;gap:10px;background:#efe9d8}
@@ -174,6 +171,22 @@ button:disabled{opacity:.45;cursor:default}
 #fade.on{opacity:1}
 #hud .coins{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:20px;font-family:'Young Serif',serif;font-weight:400}
 #hud .klab{font-size:12px;font-weight:700;opacity:.85}
+/* Inside the cabin */
+#hud.room #clockbar,#hud.room #bHome,#hud.room #bPhoto,#hud.room #cbasket,#hud.room #actmenu,#hud.room #cstrip,#hud.room #minimap,#hud.room #flash,#hud.room #streakl,#hud.room #bestl{display:none!important}
+#hud.busy>:not(#toast){display:none!important}
+#hud.busy{z-index:11}#hud.busy #toast{left:calc((100vw - 576px)/2);max-width:min(420px,calc(100vw - 600px));top:24px}
+#rnote{position:absolute;left:12px;top:96px;width:min(330px,calc(100vw - 24px));background:rgba(246,242,230,.95);color:var(--ink);text-shadow:none;border-radius:14px;padding:12px 14px;pointer-events:auto;cursor:pointer;font-size:14.5px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#rnote ul{margin:6px 0 0;padding:0 0 0 18px}#rnote li+li{margin-top:3px}
+.owe{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.owe small{display:block;color:#5a5a4a}.owe b.big{font-family:'Young Serif',serif;font-weight:400;font-size:26px;color:#7a5a12}
+.owe button{white-space:nowrap;flex:none}.owe.warn{outline:2px solid var(--red)}
+.logs{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}.logs i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#e8cfa0 0 35%,#c99a5e 36% 62%,#6a4426 63%)}.logs i.no{background:#e2dccb}
+.usage{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:15px}.usage td{padding:9px 14px;border-top:1px solid #eee7d6}.usage tr:first-child td{border-top:0}.usage td:last-child{text-align:right;font-weight:800}
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 4px}.slot{aspect-ratio:1;border-radius:10px;background:#efe8d4;display:grid;place-items:center;position:relative}.slot img{width:92%;height:92%;object-fit:contain}.slot em{position:absolute;bottom:2px;right:5px;font:800 11px/1 inherit;font-style:normal;color:#5a4a2a}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:4px}
+.pola{background:#fffdf6;padding:9px 9px 10px;box-shadow:0 3px 10px rgba(60,40,20,.22);border-radius:3px;text-align:center}.pola:nth-child(odd){transform:rotate(-1.1deg)}.pola:nth-child(3n){transform:rotate(1.2deg)}
+.pola img,.pola .ph1{width:100%;aspect-ratio:4/3;object-fit:cover;background:#dfe7d4;display:grid;place-items:center;border-radius:2px}.pola img.th{object-fit:contain}.pola b{display:block;margin-top:7px;line-height:1.2}.pola small{color:#6a6a5a}
+@media(max-width:720px){#hud.busy #toast{left:50%;max-width:90vw}#rnote{top:80px}}
 /* Gear */
 .glist{display:grid;gap:10px}
 .gcard{background:#fff;border-radius:14px;padding:12px;display:flex;gap:12px;align-items:flex-start}
@@ -210,7 +223,7 @@ button:disabled{opacity:.45;cursor:default}
   <div class="tr"><div class="klab">Knowledge</div><div id="score">0</div><div class="coins"><span class="ic coin" style="width:16px;height:16px;border-radius:50%;display:inline-block;background:radial-gradient(circle at 35% 35%,#ffe9a0,#e0a52a 60%,#a8701a)"></span><span id="coinsl">0</span></div><div id="streakl">Streak 0</div><div id="bestl" style="font-weight:400;font-size:13px">Best 0</div></div>
   <div id="cross"></div>
   <div id="cstrip" class="hidden"></div><canvas id="minimap" class="hidden" width="300" height="300"></canvas><div id="flash"></div>
-  <div id="toast"></div>
+  <div id="toast"></div><div id="rnote" class="hidden"></div>
   <button id="prompt" class="hidden">Inspect</button>
   <div id="actmenu" class="hidden"></div>
   <div id="cbasket"><svg viewBox="0 0 190 150"><path d="M38 70 Q95 -18 152 70" fill="none" stroke="#7a4a22" stroke-width="9" stroke-linecap="round"/><path d="M38 70 Q95 -18 152 70" fill="none" stroke="#c08a4c" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/><ellipse cx="95" cy="72" rx="78" ry="16" fill="#5a3418"/></svg><div class="pile" id="cpile"></div><svg viewBox="0 0 190 150"><defs><pattern id="weave" width="16" height="12" patternUnits="userSpaceOnUse"><rect width="16" height="12" fill="#b07a40"/><path d="M0 3 Q4 0 8 3 T16 3" stroke="#e0ad6a" stroke-width="3" fill="none"/><path d="M0 9 Q4 12 8 9 T16 9" stroke="#8a5528" stroke-width="3" fill="none"/></pattern></defs><path d="M17 74 Q95 98 173 74 L158 138 Q95 152 32 138 Z" fill="url(#weave)" stroke="#5e3616" stroke-width="3"/><path d="M17 74 Q95 98 173 74" fill="none" stroke="#d9a462" stroke-width="7" stroke-linecap="round"/><path d="M17 74 Q95 98 173 74" fill="none" stroke="#7a4a22" stroke-width="2" stroke-dasharray="6 6"/></svg><div class="cnt" id="ccnt">0 / 12</div></div>
@@ -229,8 +242,9 @@ button:disabled{opacity:.45;cursor:default}
       <div id="how" class="hidden" style="font-size:15px">
         <p style="margin:0 0 6px"><b>Goal:</b> fill your basket before sunset. Inspect each find with your tools, then sort it into Edible, Inedible, Poisonous, Deadly or Not sure. Vesna, an old forager, reviews your basket at the end of the day.</p>
         <p style="margin:0 0 6px"><b>Knowledge:</b> common 10, uncommon 25, rare 50. Correct sorts in a row build a streak bonus. Naming the species adds 50%. Calling a poisonous mushroom edible costs knowledge and a doctor's bill. Calling a deadly one edible throws away the whole day: the catch, the day's knowledge, and a hospital bill. “Not sure” is always safe, but unsure mushrooms never go in the pan.</p>
-        <p style="margin:0 0 6px"><b>The cabin:</b> every day starts and ends at your cabin. Edible finds go to the pantry. Cook real European dishes in the kitchen, preserve porcini and morels so they never spoil, and sell at the market for coins. Fresh mushrooms lose value each day.</p>
-        <p style="margin:0 0 6px"><b>Gear:</b> spend coins in the cabin's Gear tab on better knives, baskets, loupes, brushes, compasses, boots, raincoats and cameras, in four tiers. The travelling merchant brings premium gear every 7 days.</p>
+        <p style="margin:0 0 6px"><b>The cabin:</b> every day starts and ends inside your cabin. Walk up to things and press E: store finds on the shelves or in the fridge, cook on the stove, dry mushrooms on the string or in the electric dryer, sell at the market crate, look through your photo album, and sleep in the bed. The front door leads to the forest.</p>
+        <p style="margin:0 0 6px"><b>Running costs:</b> light, fridge and dryer use electricity, billed every 4 days at the meter by the door. If a bill is still unpaid when the next one comes, the power goes off. Every cooked dish burns a log of firewood.</p>
+        <p style="margin:0 0 6px"><b>Gear:</b> spend coins at the workbench on better knives, baskets, loupes, brushes, compasses, boots, raincoats and cameras, in four tiers. The travelling merchant brings premium gear every 7 days.</p>
         <p style="margin:0"><b>PC:</b> WASD to walk, drag the mouse to look, Shift to run, E to inspect, P for a photo, J for the journal, H to head home. <b>Phone:</b> joystick on the left, drag on the right to look.</p>
       </div>
       <div class="disc"><b>For learning only.</b> Never eat a wild mushroom based on this game, a photo or an app. Mushrooms vary with age, weather and place. Have every find checked in person by an experienced expert.</div>
@@ -278,9 +292,9 @@ button:disabled{opacity:.45;cursor:default}
   <div class="cpanel">
     <div class="chead"><h2 id="cabTitle">Morning</h2><div id="cabSub"></div>
       <div class="cstats"><span class="chip" title="Coins"><span class="ic coin"></span><span id="cabCoins">0</span></span><span class="chip" title="Knowledge"><span class="ic know"></span><span id="cabKnow">0</span></span></div>
-      <div id="cabTabs"></div></div>
+      </div>
     <div id="cabBody"></div>
-    <div class="cfoot"><div id="cabVesna"></div><div class="row"><button class="sec" id="cabJournal">Journal</button><button class="prim" id="cabGo">Head into the forest</button></div></div>
+    <div class="cfoot"><div id="cabVesna"></div><div class="row"><button class="sec" id="cabJournal">Journal</button><button class="prim" id="cabGo">Close</button></div></div>
   </div>
 </div>
 <div id="fade"></div>

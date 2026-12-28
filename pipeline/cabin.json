@@ -1,0 +1,114 @@
+{
+ "out": "../game/assets",
+ "models": [
+  {
+   "id": "vintage_day_bed",
+   "simplify": 1,
+   "tex": 1024
+  },
+  {
+   "id": "wooden_table_02",
+   "simplify": 1,
+   "tex": 1024
+  },
+  {
+   "id": "WoodenTable_03",
+   "simplify": 1,
+   "tex": 1024
+  },
+  {
+   "id": "painted_wooden_chair_01",
+   "simplify": 1,
+   "tex": 512
+  },
+  {
+   "id": "wooden_bookshelf_worn",
+   "simplify": 0.49,
+   "tex": 1024
+  },
+  {
+   "id": "vintage_oil_lamp",
+   "simplify": 0.69,
+   "tex": 512
+  },
+  {
+   "id": "hanging_industrial_lamp",
+   "simplify": 0.52,
+   "tex": 512
+  },
+  {
+   "id": "brass_pot_02",
+   "simplify": 1,
+   "tex": 512
+  },
+  {
+   "id": "brass_pan_01",
+   "simplify": 1,
+   "tex": 512
+  },
+  {
+   "id": "wicker_basket_01",
+   "simplify": 0.22,
+   "tex": 512
+  },
+  {
+   "id": "wooden_crate_02",
+   "simplify": 0.97,
+   "tex": 512
+  },
+  {
+   "id": "wooden_axe",
+   "simplify": 1,
+   "tex": 512
+  },
+  {
+   "id": "handsaw_wood",
+   "simplify": 1,
+   "tex": 512
+  },
+  {
+   "id": "bench_vice_01",
+   "simplify": 1,
+   "tex": 512
+  },
+  {
+   "id": "wall_clock",
+   "simplify": 1,
+   "tex": 512
+  },
+  {
+   "id": "painted_wooden_cabinet",
+   "simplify": 1,
+   "tex": 512
+  },
+  {
+   "id": "wooden_stool_01",
+   "simplify": 0.46,
+   "tex": 512
+  }
+ ],
+ "textures": [
+  {
+   "id": "raw_plank_wall",
+   "as": "room_wall",
+   "size": 1024
+  },
+  {
+   "id": "wood_floor_worn",
+   "as": "room_floor",
+   "size": 1024
+  },
+  {
+   "id": "wood_plank_wall",
+   "as": "room_ceil",
+   "size": 1024
+  },
+  {
+   "id": "stacked_stone_wall",
+   "as": "room_stone",
+   "size": 1024
+  }
+ ],
+ "atlases": [],
+ "hdris": []
+}

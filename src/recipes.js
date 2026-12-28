@@ -23,9 +23,15 @@ const RECIPES = [
  {id:'ryzhiki',name:'Salted saffron milkcaps',origin:'Russia and Poland',local:'Solyonye ryzhiki',ing:{saffron_milkcap:3},val:30,kind:'jar',sauce:'#e0782e'},
  {id:'dried_porcini',name:'Dried porcini',origin:'All of Europe',ing:{porcini:1},val:20,kind:'dried',sauce:'#a77a46'},
  {id:'dried_morels',name:'Dried morels',origin:'All of Europe',ing:{morel:1},val:26,kind:'dried',sauce:'#6a4a2e'},
+ {id:'dried_parasol',name:'Dried parasol caps',origin:'Central Europe',ing:{parasol:1},val:9,kind:'dried',sauce:'#b89468'},
+ {id:'dried_field',name:'Dried field mushrooms',origin:'All of Europe',ing:{field:1},val:8,kind:'dried',sauce:'#8a6a4a'},
  {id:'porcini_powder',name:'Porcini powder',origin:'Italy',note:'Dried porcini ground to a fragrant powder for sauces and stock',ing:{dried_porcini:2},val:52,kind:'powder',sauce:'#9a7044'},
 ];
 const RECI = Object.fromEntries(RECIPES.map(r=>[r.id,r]));
 const PRESERVE = new Set(['jar','dried','powder']);
 const DISH_SHELF = 2;
+// Running costs of the cabin. Electricity adds up every night and is billed every few days; the stove burns firewood.
+const POWER = {light:1, fridge:2, dryer:3, billEvery:4, reconnect:5};// coins per night (dryer: per batch)
+const WOOD = {start:6, bundle:5, price:5, max:20};// logs; a cooked dish burns one
+const FRIDGE_SLOTS = 10, RACK_SLOTS = 6, DRYER_SLOTS = 6, RACK_NIGHTS = 2;
 const START_COINS = 20, HOSPITAL_BILL = 40, DOCTOR_BILL = 10, FIRST_COOK_KNOW = 15;
